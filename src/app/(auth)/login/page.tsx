@@ -83,7 +83,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#0b2e22] mb-1.5">
                   E-posta
@@ -92,7 +92,6 @@ export default function LoginPage() {
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
-                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ornek@zeytufan.com"
@@ -117,7 +116,6 @@ export default function LoginPage() {
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
-                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Şifrenizi girin"
@@ -141,9 +139,7 @@ export default function LoginPage() {
                 type="submit"
                 className="w-full py-3.5 px-5 rounded-xl bg-[#0b2e22] hover:bg-[#165640] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <span>
-                  Giriş Yap ({ROLE_PROFILES[selectedRole].roleLabel} Paneli)
-                </span>
+                <span>Giriş Yap</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>

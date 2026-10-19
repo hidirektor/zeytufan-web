@@ -8,6 +8,7 @@ export interface RoleProfile {
   email: string;
   avatarInitials: string;
   avatarColor: string;
+  avatarUrl: string;
   organizationName?: string;
   packageName: string;
 }

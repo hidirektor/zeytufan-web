@@ -17,6 +17,7 @@ export interface StudentRecord {
   assignedAdvisorId?: string;
   assignedAdvisorName?: string;
   email: string;
+  avatarUrl?: string;
   completedCourses: number;
   totalCourses: number;
 }
@@ -27,6 +28,7 @@ export interface AdvisorRecord {
   title: string;
   department: string;
   mode: "individual" | "institution";
+  avatarUrl?: string;
   studentCount: number;
   studentQuota: number;
   monthlyMeetings: number;
@@ -40,6 +42,7 @@ export interface MeetingItem {
   time: string;
   date: string;
   studentName: string;
+  studentAvatarUrl?: string;
   advisorName: string;
   topic: string;
   type: "Online" | "Yüz Yüze";
@@ -76,6 +79,7 @@ export interface InstitutionRecord {
   id: string;
   name: string;
   type: "Üniversite" | "Özel Okul" | "Eğitim Kurumu" | "Kurs Merkezi";
+  logoUrl?: string;
   advisorCount: number;
   studentCount: number;
   packageTier: string;

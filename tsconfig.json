@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@demo-data/*": ["./public/demo-data/*"]
     }
   },
   "include": [
