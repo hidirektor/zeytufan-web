@@ -245,9 +245,11 @@ export default function LandingPage() {
                   key={uni.name}
                   className="flex items-center justify-center sm:justify-start gap-2.5 text-slate-500 hover:text-[#0b2e22] transition-colors select-none"
                 >
-                  <span className="w-8 h-8 rounded-full bg-slate-200/80 text-[#0b2e22] font-extrabold text-[10px] flex items-center justify-center shrink-0">
-                    {uni.short.slice(0, 3)}
-                  </span>
+                  <img
+                    src={uni.logoUrl}
+                    alt={uni.name}
+                    className="w-8 h-8 rounded-lg object-cover shrink-0"
+                  />
                   <span className="text-xs font-bold tracking-tight leading-tight">
                     {uni.name}
                   </span>
@@ -328,64 +330,33 @@ export default function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  role: "student",
-                  badge: "Ücretsiz Öğrenci Hesabı",
-                  title: "Öğrenciler",
-                  icon: <GraduationCap className="w-6 h-6" />,
-                  gradient: "from-[#165640] to-[#2fa37c]",
-                  items: [
-                    "Kendi akademik ve kariyer gelişimini takip et",
-                    "Danışman öğretmeninle görüşme talepleri oluştur",
-                    "Ödev ve görevlerini zamanında yönet",
-                    "Tüm transkript ve belgelerini tek yerde sakla",
-                  ],
-                },
-                {
-                  role: "advisor",
-                  badge: "Bireysel Paket • Bağımsız Öğretmen",
-                  title: "Bireysel Danışmanlar",
-                  icon: <UserCheck className="w-6 h-6" />,
-                  gradient: "from-[#0b2e22] to-[#165640]",
-                  items: [
-                    "Kuruma bağlı olmadan kendi öğrencilerini ekle ve yönet",
-                    "Birebir online veya yüz yüze görüşmeleri planla",
-                    "Öğrenci bazlı özel gelişim notlarını ve hedefleri tut",
-                    "Veli ve öğrencilere profesyonel PDF raporlar oluştur",
-                  ],
-                },
-                {
-                  role: "institution",
-                  badge: "Kurumsal Paket • Çoklu Öğretmen & Öğrenci",
-                  title: "Kurumlar",
-                  icon: <Building2 className="w-6 h-6" />,
-                  gradient: "from-[#071f17] to-[#103e2f]",
-                  items: [
-                    "Kurum bünyesine kendi öğretmenlerini (danışmanları) ekle",
-                    "Öğrencileri kaydet ve ilgili öğretmenlere kolayca ata",
-                    "Bölüm, fakülte ve sınıf bazlı organizasyon kur",
-                    "Toplu öğrenci aktarımı ve detaylı kurum raporları al",
-                  ],
-                },
-              ].map((card) => (
+              {ROLE_SOLUTION_CARDS.map((card) => (
                 <div
                   key={card.title}
                   className="bg-white rounded-2xl border border-emerald-950/8 overflow-hidden flex flex-col justify-between shadow-[0_4px_20px_-6px_rgba(11,46,34,0.07)]"
                 >
                   <div>
-                    <div
-                      className={`h-36 bg-gradient-to-br ${card.gradient} p-6 text-white flex flex-col justify-between`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-semibold backdrop-blur-xs">
+                    <div className="relative h-40 overflow-hidden bg-[#0b2e22] p-6 text-white flex flex-col justify-between">
+                      <img
+                        src={card.imageUrl}
+                        alt={card.title}
+                        className="absolute inset-0 w-full h-full object-cover opacity-90"
+                      />
+                      <div className="relative z-10 flex items-center justify-between">
+                        <span className="px-2.5 py-1 rounded-full bg-black/25 text-[10px] font-semibold backdrop-blur-xs">
                           {card.badge}
                         </span>
-                        <span className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
-                          {card.icon}
+                        <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                          {card.role === "student" ? (
+                            <GraduationCap className="w-5 h-5" />
+                          ) : card.role === "advisor" ? (
+                            <UserCheck className="w-5 h-5" />
+                          ) : (
+                            <Building2 className="w-5 h-5" />
+                          )}
                         </span>
                       </div>
-                      <h3 className="text-xl font-bold">{card.title}</h3>
+                      <h3 className="relative z-10 text-xl font-bold">{card.title}</h3>
                     </div>
 
                     <ul className="p-6 space-y-3">
@@ -539,9 +510,11 @@ export default function LandingPage() {
                 <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xl p-6 space-y-5">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full bg-[#0b2e22] text-white font-bold text-sm flex items-center justify-center">
-                        ZA
-                      </div>
+                      <img
+                        src="/demo-data/images/avatars/zeynep-arslan.svg"
+                        alt="Zeynep Arslan"
+                        className="w-11 h-11 rounded-full object-cover border border-emerald-900/15"
+                      />
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="text-sm font-bold text-[#0b2e22]">
@@ -702,9 +675,11 @@ export default function LandingPage() {
                     &ldquo;{item.quote}&rdquo;
                   </p>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#0b2e22] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                      {item.initials}
-                    </div>
+                    <img
+                      src={item.avatarUrl}
+                      alt={item.author}
+                      className="w-10 h-10 rounded-full object-cover border border-emerald-900/15 shrink-0"
+                    />
                     <div>
                       <p className="text-xs font-bold text-[#0b2e22]">
                         {item.author}
