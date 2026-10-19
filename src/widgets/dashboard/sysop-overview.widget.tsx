@@ -92,9 +92,17 @@ export function SysopDashboardView() {
                 className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f6f8f7] border border-slate-200/60"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#0b2e22] text-white flex items-center justify-center shrink-0">
-                    <Building2 className="w-4 h-4" />
-                  </div>
+                  {inst.logoUrl ? (
+                    <img
+                      src={inst.logoUrl}
+                      alt={inst.name}
+                      className="w-9 h-9 rounded-xl object-cover shrink-0"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-xl bg-[#0b2e22] text-white flex items-center justify-center shrink-0">
+                      <Building2 className="w-4 h-4" />
+                    </div>
+                  )}
                   <div>
                     <p className="text-xs font-bold text-[#0b2e22]">
                       {inst.name}

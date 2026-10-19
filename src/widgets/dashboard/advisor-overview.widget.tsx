@@ -255,12 +255,20 @@ export function AdvisorDashboardView() {
                   <span className="text-xs font-bold text-[#0b2e22] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80">
                     {mtg.time}
                   </span>
-                  <div className="w-9 h-9 rounded-full bg-[#0b2e22] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                    {mtg.studentName
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </div>
+                  {mtg.studentAvatarUrl ? (
+                    <img
+                      src={mtg.studentAvatarUrl}
+                      alt={mtg.studentName}
+                      className="w-9 h-9 rounded-full object-cover border border-emerald-900/15 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full bg-[#0b2e22] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                      {mtg.studentName
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </div>
+                  )}
                   <div>
                     <p className="text-xs font-bold text-[#0b2e22]">
                       {mtg.studentName}
@@ -370,12 +378,20 @@ export function AdvisorDashboardView() {
                   <tr key={stu.id} className="hover:bg-slate-50/80">
                     <td className="py-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#e6f4ee] text-[#0b2e22] font-bold text-[11px] flex items-center justify-center shrink-0">
-                          {stu.name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")}
-                        </div>
+                        {stu.avatarUrl ? (
+                          <img
+                            src={stu.avatarUrl}
+                            alt={stu.name}
+                            className="w-8 h-8 rounded-full object-cover border border-emerald-900/15 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-[#e6f4ee] text-[#0b2e22] font-bold text-[11px] flex items-center justify-center shrink-0">
+                            {stu.name
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")}
+                          </div>
+                        )}
                         <div>
                           <p className="font-semibold text-[#0b2e22]">
                             {stu.name}

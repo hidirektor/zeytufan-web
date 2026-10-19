@@ -329,13 +329,21 @@ export function InstitutionDashboardView() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-full bg-[#0b2e22] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                      {adv.name
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((n) => n[0])
-                        .join("")}
-                    </div>
+                    {adv.avatarUrl ? (
+                      <img
+                        src={adv.avatarUrl}
+                        alt={adv.name}
+                        className="w-9 h-9 rounded-full object-cover border border-emerald-900/15 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-[#0b2e22] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                        {adv.name
+                          .split(" ")
+                          .slice(0, 2)
+                          .map((n) => n[0])
+                          .join("")}
+                      </div>
+                    )}
                     <div>
                       <p className="text-xs font-bold text-[#0b2e22]">
                         {adv.name}
