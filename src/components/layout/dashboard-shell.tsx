@@ -263,6 +263,26 @@ export function DashboardShell({
     }));
   };
 
+  // Auto-open the category if activeSection belongs to a collapsed group
+  useEffect(() => {
+    if (["recents", "domains", "observability"].includes(activeSection)) {
+      setCollapsedCategories((prev) =>
+        prev["general"] ? { ...prev, general: false } : prev
+      );
+      return;
+    }
+    const matchedGroup = ROLE_SIDEBAR_GROUPS.find((group) =>
+      group.items.some((item) => item.id === activeSection)
+    );
+    if (matchedGroup) {
+      setCollapsedCategories((prev) =>
+        prev[matchedGroup.role]
+          ? { ...prev, [matchedGroup.role]: false }
+          : prev
+      );
+    }
+  }, [activeSection]);
+
   // Keyboard shortcut Cmd+K / Ctrl+K for Quick Search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
