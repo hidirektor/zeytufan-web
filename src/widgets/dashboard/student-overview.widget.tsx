@@ -18,7 +18,7 @@ import {
   STUDENT_GPA_SERIES,
   STUDENT_REMAINING_COURSES,
   STUDENT_STATS,
-} from "@/data/mock-data";
+} from "@/constants";
 
 export function StudentDashboardView() {
   const [meetingStatus, setMeetingStatus] = useState<"active" | "cancelled" | "requested">(

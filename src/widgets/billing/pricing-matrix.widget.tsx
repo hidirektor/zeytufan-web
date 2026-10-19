@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, Building2, UserCheck, GraduationCap, ArrowRight, Sparkles } from "lucide-react";
-import { SUBSCRIPTION_PACKAGES } from "@/data/mock-data";
-import type { PackageTargetType } from "@/types/zeytufan";
+import { SUBSCRIPTION_PACKAGES } from "@/constants";
+import type { PackageTargetType } from "@/types";
 
 interface PackagingMatrixWidgetProps {
   compact?: boolean;

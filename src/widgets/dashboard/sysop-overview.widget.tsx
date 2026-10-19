@@ -19,7 +19,7 @@ import {
   SYSOP_RECENT_ACTIVITIES,
   SYSOP_RECENT_INSTITUTIONS,
   SYSOP_STATS,
-} from "@/data/mock-data";
+} from "@/constants";
 
 export function SysopDashboardView() {
   const [dateRange, setDateRange] = useState("Son 30 Gün");

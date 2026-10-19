@@ -18,8 +18,8 @@ import {
   INITIAL_MEETINGS,
   INITIAL_STUDENTS,
   INITIAL_TASKS,
-} from "@/data/mock-data";
-import type { StudentRecord, TaskItem } from "@/types/zeytufan";
+} from "@/constants";
+import type { StudentRecord, TaskItem } from "@/types";
 
 export function AdvisorDashboardView() {
   const [students, setStudents] = useState<StudentRecord[]>(INITIAL_STUDENTS);

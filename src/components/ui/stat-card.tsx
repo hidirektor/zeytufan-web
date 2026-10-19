@@ -1,4 +1,4 @@
-import type { StatMetric } from "@/types/zeytufan";
+import type { StatMetric } from "@/types";
 import type { ReactNode } from "react";
 
 interface StatCardProps {

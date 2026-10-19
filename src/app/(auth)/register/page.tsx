@@ -17,7 +17,7 @@ import {
   Headphones,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { SUBSCRIPTION_PACKAGES } from "@/data/mock-data";
+import { SUBSCRIPTION_PACKAGES } from "@/constants";
 
 function RegisterFormContent() {
   const router = useRouter();

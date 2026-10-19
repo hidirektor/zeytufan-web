@@ -26,8 +26,8 @@ import {
   Package,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { ROLE_PROFILES } from "@/data/mock-data";
-import type { UserRole } from "@/types/zeytufan";
+import { ROLE_PROFILES } from "@/constants";
+import type { UserRole } from "@/types";
 
 interface NavItem {
   id: string;

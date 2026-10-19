@@ -1,35 +1,3 @@
-export type UserRole = "student" | "advisor" | "institution" | "sysop";
-
-export type PackageTargetType = "student" | "advisor" | "institution";
-
-export interface SubscriptionPackage {
-  id: string;
-  name: string;
-  target: PackageTargetType;
-  badge?: string;
-  description: string;
-  monthlyPrice: number | null; // null = Özel Teklif, 0 = Ücretsiz
-  yearlyPrice: number | null;
-  priceLabel?: string;
-  studentLimit: number | "unlimited";
-  advisorLimit: number | "unlimited";
-  features: string[];
-  ctaLabel: string;
-  highlighted?: boolean;
-}
-
-export interface RoleProfile {
-  role: UserRole;
-  roleLabel: string;
-  fullName: string;
-  title: string;
-  email: string;
-  avatarInitials: string;
-  avatarColor: string;
-  organizationName?: string;
-  packageName: string;
-}
-
 export interface StatMetric {
   id: string;
   label: string;

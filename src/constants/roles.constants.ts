@@ -1,0 +1,48 @@
+import type { RoleProfile, UserRole } from "@/types";
+
+export const ROLE_PROFILES: Record<UserRole, RoleProfile> = {
+  student: {
+    role: "student",
+    roleLabel: "Öğrenci",
+    fullName: "Zeynep Arslan",
+    title: "Bilgisayar Mühendisliği • 3. Sınıf",
+    email: "zeynep.arslan@zeytufan.com",
+    avatarInitials: "ZA",
+    avatarColor: "bg-emerald-700",
+    organizationName: "Bahçeşehir Üniversitesi",
+    packageName: "Öğrenci (Ücretsiz)",
+  },
+  advisor: {
+    role: "advisor",
+    roleLabel: "Danışman",
+    fullName: "Ayşe Demir",
+    title: "Bireysel & Akademik Eğitim Danışmanı",
+    email: "ayse.demir@zeytufan.com",
+    avatarInitials: "AD",
+    avatarColor: "bg-teal-800",
+    organizationName: "Bağımsız Danışman Çalışma Alanı",
+    packageName: "Profesyonel Danışman Paketi",
+  },
+  institution: {
+    role: "institution",
+    roleLabel: "Kurum Sahibi",
+    fullName: "Mehmet Kaya",
+    title: "Kurum Sahibi & Akademik Direktör",
+    email: "mehmet.kaya@modernkolej.edu.tr",
+    avatarInitials: "MK",
+    avatarColor: "bg-[#0b2e22]",
+    organizationName: "Modern Kolej & Akademi",
+    packageName: "Kurumsal Enterprise Paketi",
+  },
+  sysop: {
+    role: "sysop",
+    roleLabel: "Sistem Yöneticisi",
+    fullName: "Ahmet Yılmaz",
+    title: "Sysop • Baş Sistem Yöneticisi",
+    email: "ahmet.yilmaz@zeytufan.com",
+    avatarInitials: "AY",
+    avatarColor: "bg-slate-800",
+    organizationName: "Zeytufan Cloud HQ",
+    packageName: "Root Sysop Erişimi",
+  },
+};

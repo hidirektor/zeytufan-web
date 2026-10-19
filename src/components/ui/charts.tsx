@@ -1,4 +1,4 @@
-import type { DonutSegment } from "@/types/zeytufan";
+import type { DonutSegment } from "@/types";
 
 interface DonutChartProps {
   segments: DonutSegment[];

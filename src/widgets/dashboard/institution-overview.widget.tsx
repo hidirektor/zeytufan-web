@@ -21,8 +21,8 @@ import {
   INSTITUTION_DEPARTMENT_DONUT,
   INSTITUTION_PERFORMANCE_BARS,
   INSTITUTION_STATS,
-} from "@/data/mock-data";
-import type { AdvisorRecord, StudentRecord } from "@/types/zeytufan";
+} from "@/constants";
+import type { AdvisorRecord, StudentRecord } from "@/types";
 
 export function InstitutionDashboardView() {
   const [advisors, setAdvisors] = useState<AdvisorRecord[]>(INITIAL_ADVISORS);

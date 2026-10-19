@@ -3,13 +3,13 @@
 import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
-import { StudentDashboardView } from "@/components/widgets/student-dashboard-widgets";
-import { AdvisorDashboardView } from "@/components/widgets/advisor-dashboard-widgets";
-import { InstitutionDashboardView } from "@/components/widgets/institution-dashboard-widgets";
-import { SysopDashboardView } from "@/components/widgets/sysop-dashboard-widgets";
-import { PackagingMatrixWidget } from "@/components/widgets/packaging-matrix-widget";
+import { StudentDashboardView } from "@/widgets/dashboard/student-overview.widget";
+import { AdvisorDashboardView } from "@/widgets/dashboard/advisor-overview.widget";
+import { InstitutionDashboardView } from "@/widgets/dashboard/institution-overview.widget";
+import { SysopDashboardView } from "@/widgets/dashboard/sysop-overview.widget";
+import { PackagingMatrixWidget } from "@/widgets/billing/pricing-matrix.widget";
 import { WidgetCard } from "@/components/ui/widget-card";
-import type { UserRole } from "@/types/zeytufan";
+import type { UserRole } from "@/types";
 
 const VALID_ROLES: UserRole[] = ["student", "advisor", "institution", "sysop"];
 

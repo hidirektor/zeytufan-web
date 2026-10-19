@@ -17,8 +17,8 @@ import {
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { PackagingMatrixWidget } from "@/components/widgets/packaging-matrix-widget";
-import { TESTIMONIALS, UNIVERSITY_PARTNERS } from "@/data/mock-data";
+import { PackagingMatrixWidget } from "@/widgets/billing/pricing-matrix.widget";
+import { TESTIMONIALS, UNIVERSITY_PARTNERS } from "@/constants";
 
 export default function LandingPage() {
   return (

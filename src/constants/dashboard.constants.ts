@@ -5,151 +5,13 @@ import type {
   DonutSegment,
   InstitutionRecord,
   MeetingItem,
-  RoleProfile,
   StatMetric,
   StudentRecord,
-  SubscriptionPackage,
   SystemActivityItem,
   SystemHealthItem,
   TaskItem,
-  UserRole,
-} from "@/types/zeytufan";
+} from "@/types";
 
-export const ROLE_PROFILES: Record<UserRole, RoleProfile> = {
-  student: {
-    role: "student",
-    roleLabel: "Öğrenci",
-    fullName: "Zeynep Arslan",
-    title: "Bilgisayar Mühendisliği • 3. Sınıf",
-    email: "zeynep.arslan@zeytufan.com",
-    avatarInitials: "ZA",
-    avatarColor: "bg-emerald-700",
-    organizationName: "Bahçeşehir Üniversitesi",
-    packageName: "Öğrenci (Ücretsiz)",
-  },
-  advisor: {
-    role: "advisor",
-    roleLabel: "Danışman",
-    fullName: "Ayşe Demir",
-    title: "Bireysel & Akademik Eğitim Danışmanı",
-    email: "ayse.demir@zeytufan.com",
-    avatarInitials: "AD",
-    avatarColor: "bg-teal-800",
-    organizationName: "Bağımsız Danışman Çalışma Alanı",
-    packageName: "Profesyonel Danışman Paketi",
-  },
-  institution: {
-    role: "institution",
-    roleLabel: "Kurum Sahibi",
-    fullName: "Mehmet Kaya",
-    title: "Kurum Sahibi & Akademik Direktör",
-    email: "mehmet.kaya@modernkolej.edu.tr",
-    avatarInitials: "MK",
-    avatarColor: "bg-[#0b2e22]",
-    organizationName: "Modern Kolej & Akademi",
-    packageName: "Kurumsal Enterprise Paketi",
-  },
-  sysop: {
-    role: "sysop",
-    roleLabel: "Sistem Yöneticisi",
-    fullName: "Ahmet Yılmaz",
-    title: "Sysop • Baş Sistem Yöneticisi",
-    email: "ahmet.yilmaz@zeytufan.com",
-    avatarInitials: "AY",
-    avatarColor: "bg-slate-800",
-    organizationName: "Zeytufan Cloud HQ",
-    packageName: "Root Sysop Erişimi",
-  },
-};
-
-/**
- * Danışman ve Kurum tabanlı hibrit paketlendirme yapısı:
- * - Öğretmen/Danışman bireysel olarak abone olup kendi öğrencilerini davet edip yönetebilir.
- * - Kurum kendi paketini alıp bünyesine öğretmenler (danışmanlar) ve öğrenciler ekleyip eşleştirebilir.
- */
-export const SUBSCRIPTION_PACKAGES: SubscriptionPackage[] = [
-  {
-    id: "pkg-student-free",
-    name: "Öğrenci",
-    target: "student",
-    description: "Kendi gelişimini takip etmek ve danışmanıyla çalışmak isteyen öğrenciler için.",
-    monthlyPrice: 0,
-    yearlyPrice: 0,
-    priceLabel: "Ücretsiz",
-    studentLimit: 1,
-    advisorLimit: 1,
-    features: [
-      "Kişisel akademik ve kariyer profili",
-      "Bireysel danışman veya kurum koduyla bağlanma",
-      "Görüşme talepleri ve randevu takibi",
-      "Görev ve ödev kontrol listesi",
-      "Temel dönem ve GPA raporları",
-    ],
-    ctaLabel: "Hemen Başla",
-  },
-  {
-    id: "pkg-advisor-starter",
-    name: "Bireysel Danışman",
-    target: "advisor",
-    description: "Kendi öğrencilerine bağımsız danışmanlık/koçluk veren öğretmenler için.",
-    monthlyPrice: 499,
-    yearlyPrice: 399,
-    studentLimit: 50,
-    advisorLimit: 1,
-    features: [
-      "50 öğrenciye kadar bireysel portföy yönetimi",
-      "Öğrenci davet linki ile doğrudan öğrenci ekleme",
-      "Görüşme, ödev ve görev yönetimi",
-      "Takvim ve online görüşme entegrasyonu",
-      "Bireysel gelişim ve veli/öğrenci raporları",
-    ],
-    ctaLabel: "14 Gün Ücretsiz Dene",
-  },
-  {
-    id: "pkg-advisor-pro",
-    name: "Profesyonel Danışman",
-    target: "advisor",
-    badge: "En Popüler",
-    highlighted: true,
-    description: "Daha fazla öğrenciye bireysel hizmet veren kıdemli öğretmen ve koçlar için.",
-    monthlyPrice: 999,
-    yearlyPrice: 799,
-    studentLimit: 250,
-    advisorLimit: 1,
-    features: [
-      "250 öğrenciye kadar bağımsız öğrenci yönetimi",
-      "Gelişmiş akademik analiz ve erken risk uyarısı",
-      "Otomatik görev, hatırlatıcı ve şablonlar",
-      "Özel markalı öğrenci/veli PDF karneleri",
-      "Öncelikli 7/24 danışman desteği",
-    ],
-    ctaLabel: "14 Gün Ücretsiz Dene",
-  },
-  {
-    id: "pkg-institution-enterprise",
-    name: "Kurum & Okul Paketi",
-    target: "institution",
-    badge: "Çoklu Öğretmen & Öğrenci",
-    description: "Kendi öğretmenlerini ve öğrencilerini tek çatı altında yöneten kurumlar için.",
-    monthlyPrice: 4990,
-    yearlyPrice: 3990,
-    priceLabel: "Özel Teklif",
-    studentLimit: "unlimited",
-    advisorLimit: "unlimited",
-    features: [
-      "Sınırsız öğrenci ve çoklu öğretmen/danışman ekleme",
-      "Bölüm, sınıf ve zümre bazlı hiyerarşik yapı",
-      "Öğrencileri kurum öğretmenlerine atama/transfer",
-      "Toplu öğrenci/öğretmen (Excel/CSV & SSO) aktarımı",
-      "Kurum geneli danışman performans analitiği ve SLA",
-    ],
-    ctaLabel: "Kurumsal Teklif Al",
-  },
-];
-
-// ============================================================================
-// 1. ÖĞRENCİ (STUDENT) DEMO DATA
-// ============================================================================
 export const STUDENT_STATS: StatMetric[] = [
   {
     id: "st-gpa",
@@ -224,9 +86,6 @@ export const STUDENT_REMAINING_COURSES: CourseItem[] = [
   },
 ];
 
-// ============================================================================
-// 2. DANIŞMAN / BİREYSEL ÖĞRETMEN (ADVISOR) DEMO DATA
-// ============================================================================
 export const ADVISOR_STATS: StatMetric[] = [
   {
     id: "adv-students",
@@ -413,9 +272,6 @@ export const INITIAL_TASKS: TaskItem[] = [
   },
 ];
 
-// ============================================================================
-// 3. KURUM (INSTITUTION) DEMO DATA
-// ============================================================================
 export const INSTITUTION_STATS: StatMetric[] = [
   {
     id: "inst-students",
@@ -542,9 +398,6 @@ export const ANNOUNCEMENTS_LIST: AnnouncementItem[] = [
   },
 ];
 
-// ============================================================================
-// 4. SYSOP (YÖNETİCİ) DEMO DATA
-// ============================================================================
 export const SYSOP_STATS: StatMetric[] = [
   {
     id: "sys-students",
@@ -655,37 +508,4 @@ export const SYSOP_HEALTH_STATUS: SystemHealthItem[] = [
   { id: "hlth-3", service: "Ödeme ve Paketleme Servisi", status: "Aktif", uptime: "%100" },
   { id: "hlth-4", service: "E-posta ve Bildirim Servisi", status: "Aktif", uptime: "%99.95" },
   { id: "hlth-5", service: "Otomatik Yedekleme", status: "Aktif", uptime: "%100" },
-];
-
-export const UNIVERSITY_PARTNERS = [
-  { name: "BAHÇEŞEHİR ÜNİVERSİTESİ", short: "BAU" },
-  { name: "İTÜ", short: "İTÜ" },
-  { name: "ODTÜ", short: "ODTÜ" },
-  { name: "BİLKENT ÜNİVERSİTESİ", short: "BİLKENT" },
-  { name: "KOÇ ÜNİVERSİTESİ", short: "KOÇ" },
-  { name: "SABANCI ÜNİVERSİTESİ", short: "SABANCI" },
-];
-
-export const TESTIMONIALS = [
-  {
-    quote:
-      "Zeytufan sayesinde tüm öğrencilerimin gelişimini tek yerden takip edebiliyorum. Bireysel danışmanlık sürecim çok daha verimli ve ölçülebilir hale geldi.",
-    author: "Doç. Dr. Selin Arı",
-    role: "Akademik Danışman & Öğretmen",
-    initials: "SA",
-  },
-  {
-    quote:
-      "Görüşmelerimi, görevlerimi ve hedeflerimi düzenli bir şekilde takip edebiliyorum. Danışmanımla iletişimim hiç bu kadar hızlı olmamıştı.",
-    author: "Emir Yılmaz",
-    role: "Üniversite Öğrencisi",
-    initials: "EY",
-  },
-  {
-    quote:
-      "Kurum olarak 28 öğretmenimizi ve 1.200'den fazla öğrencimizi tek pakette birleştirdik. Danışmanlık süreçlerimizi dijitalleştirmek büyük fark yarattı.",
-    author: "Mehmet Kaya",
-    role: "Eğitim Kurumları Direktörü",
-    initials: "MK",
-  },
 ];
