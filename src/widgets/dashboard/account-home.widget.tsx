@@ -28,7 +28,7 @@ import type { MultiRoleAccount, UserRole } from "@/types";
 interface AccountHomeViewProps {
   account: MultiRoleAccount;
   activeRoles: UserRole[];
-  onToggleRole: (role: UserRole) => void;
+  onSelectRoleView: (role: UserRole) => void;
   onNavigateSection: (section: string) => void;
 }
 
@@ -141,7 +141,7 @@ const ALL_RECENTS: RecentActionItem[] = [
 export function AccountHomeView({
   account,
   activeRoles,
-  onToggleRole,
+  onSelectRoleView,
   onNavigateSection,
 }: AccountHomeViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -187,23 +187,27 @@ export function AccountHomeView({
 
   return (
     <div className="max-w-[960px] mx-auto pt-4 sm:pt-8 pb-16 px-2 sm:px-6">
-      {/* Top Centered Pill Badge (Cloudflare "Onboard your agent..." equivalent) */}
+      {/* Top Centered Pill Badge (Clickable role pills to switch directly between Sysop, Kurum Sahibi, Danışman) */}
       <div className="flex justify-center">
-        <div className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.03)] text-xs">
+        <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.03)] text-xs">
           <span className="font-medium text-slate-700">
-            Aktif Rol Kombinasyonunuz:
+            Hesabınızdaki Roller:
           </span>
           <div className="flex items-center gap-1.5">
             {activeRoles.map((r) => {
               const meta = ROLE_BADGE_META[r];
               return (
-                <span
+                <button
                   key={r}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-[11px] border ${meta.badgeBg} ${meta.badgeText} ${meta.badgeBorder}`}
+                  type="button"
+                  onClick={() => onSelectRoleView(r)}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-[11px] border hover:opacity-85 transition-opacity cursor-pointer ${meta.badgeBg} ${meta.badgeText} ${meta.badgeBorder}`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${meta.dotColor}`} />
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${meta.dotColor}`}
+                  />
                   {meta.shortLabel}
-                </span>
+                </button>
               );
             })}
           </div>
@@ -245,39 +249,7 @@ export function AccountHomeView({
         </div>
       </div>
 
-      {/* Interactive Role Hat Toggles (Allows combining Sysop + Institution + Advisor on the fly) */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-        <span className="text-[11px] text-slate-400 font-medium mr-1">
-          Bu hesaba tanımlı yetkiler (tıklayarak birleştirin):
-        </span>
-        {(["sysop", "institution", "advisor", "student"] as UserRole[]).map(
-          (roleKey) => {
-            const isSelected = activeRoles.includes(roleKey);
-            const meta = ROLE_BADGE_META[roleKey];
-            return (
-              <button
-                key={roleKey}
-                type="button"
-                onClick={() => onToggleRole(roleKey)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                    : "bg-white text-slate-500 border-slate-200 hover:border-slate-300"
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isSelected ? "bg-emerald-400" : "bg-slate-300"
-                  }`}
-                />
-                <span>{meta.shortLabel}</span>
-              </button>
-            );
-          }
-        )}
-      </div>
-
-      {/* 3-Column Hub Grid: Domains (Kurumlar & Alanlar) | Workers (Hızlı İşlemler) | Recents (Son İşlemler) */}
+      {/* 3-Column Hub Grid: Domains (Kurumlar & Alanlar) | Workers (Roller & İşlemler) | Recents (Son İşlemler) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-7 mt-8">
         {/* Column 1: Kurumlar & Alanlar (Domains >) */}
         <div>
@@ -342,7 +314,7 @@ export function AccountHomeView({
           </div>
         </div>
 
-        {/* Column 2: Hızlı İşlemler / Rol Merkezi (Workers > Ship something new) */}
+        {/* Column 2: Hızlı İşlemler / Roller Arası Geçiş (Workers > Ship something new) */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <button
@@ -350,7 +322,7 @@ export function AccountHomeView({
               onClick={() => setShowQuickCreate((prev) => !prev)}
               className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
             >
-              <span>Hızlı İşlemler & Paneller</span>
+              <span>Rollerim & Hızlı İşlem</span>
               <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             </button>
             <button
@@ -372,17 +344,17 @@ export function AccountHomeView({
             <span>Yeni Kayıt veya Görüşme Başlat</span>
           </button>
 
-          {/* Direct Role Panel Launchers for Multi-Role User */}
+          {/* Direct Role Panel Switchers for the User's Assigned Roles */}
           <div className="mt-2.5 divide-y divide-slate-200/80 border-b border-slate-200/80">
-            {activeRoles.includes("advisor") && (
+            {activeRoles.includes("sysop") && (
               <button
                 type="button"
-                onClick={() => onNavigateSection("advisor-overview")}
+                onClick={() => onSelectRoleView("sysop")}
                 className="w-full py-2.5 px-1 flex items-center justify-between text-xs text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2 font-medium">
-                  <UserCheck className="w-3.5 h-3.5 text-sky-600" />
-                  Danışman Paneline Geç (48 Öğrenci)
+                  <Shield className="w-3.5 h-3.5 text-orange-600" />
+                  Sysop Yönetim Paneline Geç
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
@@ -390,7 +362,7 @@ export function AccountHomeView({
             {activeRoles.includes("institution") && (
               <button
                 type="button"
-                onClick={() => onNavigateSection("institution-overview")}
+                onClick={() => onSelectRoleView("institution")}
                 className="w-full py-2.5 px-1 flex items-center justify-between text-xs text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2 font-medium">
@@ -400,15 +372,15 @@ export function AccountHomeView({
                 <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
             )}
-            {activeRoles.includes("sysop") && (
+            {activeRoles.includes("advisor") && (
               <button
                 type="button"
-                onClick={() => onNavigateSection("sysop-overview")}
+                onClick={() => onSelectRoleView("advisor")}
                 className="w-full py-2.5 px-1 flex items-center justify-between text-xs text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2 font-medium">
-                  <Shield className="w-3.5 h-3.5 text-orange-600" />
-                  Sysop Sistem Yönetimine Geç
+                  <UserCheck className="w-3.5 h-3.5 text-sky-600" />
+                  Danışman Paneline Geç (48 Öğrenci)
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
@@ -416,7 +388,7 @@ export function AccountHomeView({
             {activeRoles.includes("student") && (
               <button
                 type="button"
-                onClick={() => onNavigateSection("student-overview")}
+                onClick={() => onSelectRoleView("student")}
                 className="w-full py-2.5 px-1 flex items-center justify-between text-xs text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2 font-medium">
@@ -469,7 +441,7 @@ export function AccountHomeView({
         </div>
       </div>
 
-      {/* Inline Quick Create Drawer (when clicking "Yeni Kayıt veya Görüşme Başlat") */}
+      {/* Inline Quick Create Drawer */}
       {showQuickCreate && (
         <form
           onSubmit={handleQuickCreateSubmit}
@@ -478,7 +450,7 @@ export function AccountHomeView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-900">
-                Hızlı Kayıt Oluştur (Aktif Rollerinize Göre):
+                Hızlı Kayıt Oluştur:
               </span>
               <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px]">
                 {activeRoles.includes("advisor") && (
@@ -563,7 +535,7 @@ export function AccountHomeView({
         </form>
       )}
 
-      {/* Callout Banner Card (Exact Cloudflare "Meet the Agentic Internet Builders IRL" Banner Style) */}
+      {/* Callout Banner Card (Exact Cloudflare Banner Style) */}
       <div className="mt-10 p-2 rounded-2xl bg-[#f7f7f8] border border-slate-200/80">
         <div className="bg-white rounded-xl border border-slate-200/60 p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -596,8 +568,9 @@ export function AccountHomeView({
                 </div>
               </div>
               <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-                {account.description} Çıkış yapmadan sol menüden veya hızlı
-                kartlardan tüm yetki alanlarınıza erişebilirsiniz.
+                {account.description} Sol üstteki hesap menüsünden, üst bardan
+                veya sol menüden rolleriniz arasında anında geçiş
+                yapabilirsiniz.
               </p>
             </div>
           </div>
@@ -620,8 +593,9 @@ export function AccountHomeView({
               Analytics
             </h2>
             <p className="text-[11px] text-slate-500">
-              Sahip olduğunuz tüm rollerin ({activeRoles.length} aktif rol)
-              birleştirilmiş canlı metrikleri
+              Sahip olduğunuz rollerin (
+              {activeRoles.map((r) => ROLE_BADGE_META[r].shortLabel).join(" + ")}
+              ) canlı performans özeti
             </p>
           </div>
 
@@ -667,10 +641,10 @@ export function AccountHomeView({
                 </span>
                 <button
                   type="button"
-                  onClick={() => onNavigateSection("sysop-overview")}
+                  onClick={() => onSelectRoleView("sysop")}
                   className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
-                  <span>Detay</span>
+                  <span>Panele Geç</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
@@ -699,10 +673,10 @@ export function AccountHomeView({
                 </span>
                 <button
                   type="button"
-                  onClick={() => onNavigateSection("institution-overview")}
+                  onClick={() => onSelectRoleView("institution")}
                   className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
-                  <span>Detay</span>
+                  <span>Panele Geç</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
@@ -731,10 +705,10 @@ export function AccountHomeView({
                 </span>
                 <button
                   type="button"
-                  onClick={() => onNavigateSection("advisor-overview")}
+                  onClick={() => onSelectRoleView("advisor")}
                   className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
-                  <span>Detay</span>
+                  <span>Panele Geç</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
@@ -763,10 +737,10 @@ export function AccountHomeView({
                 </span>
                 <button
                   type="button"
-                  onClick={() => onNavigateSection("student-overview")}
+                  onClick={() => onSelectRoleView("student")}
                   className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
-                  <span>Detay</span>
+                  <span>Panele Geç</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
