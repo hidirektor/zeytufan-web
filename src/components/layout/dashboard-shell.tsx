@@ -689,46 +689,9 @@ export function DashboardShell({
 
         {/* Right Content Column */}
         <div className="flex-1 flex flex-col min-w-0 h-screen max-h-screen overflow-hidden bg-white">
-          {/* Clean Top Bar (Matches screenshot: Role switcher on left, Ask AI / Support / Profile on right) */}
-          <header className="h-14 shrink-0 border-b border-slate-200/70 bg-white px-4 sm:px-6 flex items-center justify-between gap-4">
-            {/* Left: Quick Switcher between the user's assigned roles (Account home, Sysop, Kurum Sahibi, Danışman) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => onSelectRoleView("hub")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  activeRoleView === "hub"
-                    ? "bg-slate-100 text-slate-900 font-semibold"
-                    : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                }`}
-              >
-                <Home className="w-3.5 h-3.5" />
-                <span>Account home</span>
-              </button>
-
-              <div className="h-4 w-px bg-slate-200 mx-1" />
-
-              {availableRoleSwitches.map((item) => {
-                const isSelected = activeRoleView === item.role;
-                return (
-                  <button
-                    key={item.role}
-                    type="button"
-                    onClick={() => onSelectRoleView(item.role)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-slate-900 text-white font-semibold shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{ROLE_BADGE_META[item.role].shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right: Ask AI, Support, User Icon (Exact match to screenshot top-right) */}
+          {/* Clean Top Bar (Only Ask AI / Support / Profile on right) */}
+          <header className="h-14 shrink-0 border-b border-slate-200/70 bg-white px-4 sm:px-6 flex items-center justify-end gap-4">
+            {/* Right: Ask AI, Support, User Icon */}
             <div className="flex items-center gap-4 shrink-0">
               <button
                 type="button"
