@@ -8,6 +8,7 @@ import {
   Globe,
   Activity,
   ChevronRight,
+  ChevronDown,
   ChevronsUpDown,
   Search,
   Sparkles,
