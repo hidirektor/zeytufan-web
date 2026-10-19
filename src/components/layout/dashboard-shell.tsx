@@ -27,15 +27,10 @@ import {
   Settings,
   BookOpen,
   Check,
-  X,
   LogOut,
 } from "lucide-react";
-import { MULTI_ROLE_ACCOUNTS, ROLE_BADGE_META } from "@/constants";
-import type {
-  MultiRoleAccount,
-  MultiRolePresetId,
-  UserRole,
-} from "@/types";
+import { ROLE_BADGE_META } from "@/constants";
+import type { MultiRoleAccount, UserRole } from "@/types";
 
 interface SidebarNavItem {
   id: string;
@@ -191,21 +186,58 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
   },
 ];
 
+const ROLE_SWITCH_OPTIONS: {
+  role: UserRole;
+  sectionId: string;
+  label: string;
+  sublabel: string;
+  icon: ReactNode;
+}[] = [
+  {
+    role: "sysop",
+    sectionId: "sysop-overview",
+    label: "Sysop (Sistem Yöneticisi)",
+    sublabel: "Zeytufan Cloud HQ • Tüm Kurumlar",
+    icon: <Shield className="w-4 h-4 text-orange-600" />,
+  },
+  {
+    role: "institution",
+    sectionId: "institution-overview",
+    label: "Kurum Sahibi",
+    sublabel: "Modern Kolej & Akademi",
+    icon: <Building2 className="w-4 h-4 text-emerald-700" />,
+  },
+  {
+    role: "advisor",
+    sectionId: "advisor-overview",
+    label: "Danışman",
+    sublabel: "Öğrenci Portföyüm & Görüşmeler",
+    icon: <UserCheck className="w-4 h-4 text-sky-600" />,
+  },
+  {
+    role: "student",
+    sectionId: "student-overview",
+    label: "Öğrenci",
+    sublabel: "Akademik Takip Portalı",
+    icon: <GraduationCap className="w-4 h-4 text-violet-600" />,
+  },
+];
+
 interface DashboardShellProps {
-  activePresetId: MultiRolePresetId;
-  onSelectPreset: (presetId: MultiRolePresetId) => void;
+  account: MultiRoleAccount;
   activeRoles: UserRole[];
-  onToggleRole: (role: UserRole) => void;
+  activeRoleView: UserRole | "hub";
+  onSelectRoleView: (role: UserRole | "hub") => void;
   activeSection: string;
   onSectionChange: (section: string) => void;
   children: ReactNode;
 }
 
 export function DashboardShell({
-  activePresetId,
-  onSelectPreset,
+  account,
   activeRoles,
-  onToggleRole,
+  activeRoleView,
+  onSelectRoleView,
   activeSection,
   onSectionChange,
   children,
@@ -215,8 +247,6 @@ export function DashboardShell({
   const [commandModalOpen, setCommandModalOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
   const [aiModalOpen, setAiModalOpen] = useState(false);
-
-  const currentAccount: MultiRoleAccount = MULTI_ROLE_ACCOUNTS[activePresetId];
 
   // Keyboard shortcut Cmd+K / Ctrl+K for Quick Search
   useEffect(() => {
@@ -238,6 +268,10 @@ export function DashboardShell({
     activeRoles.includes(group.role)
   );
 
+  const availableRoleSwitches = ROLE_SWITCH_OPTIONS.filter((opt) =>
+    activeRoles.includes(opt.role)
+  );
+
   const allCommandItems = [
     ...TOP_STATIC_ITEMS.map((i) => ({ ...i, group: "Genel" })),
     ...visibleRoleGroups.flatMap((g) =>
@@ -256,7 +290,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
       {/* Main Horizontal Split: Sidebar + Right Area */}
       <div className="flex-1 flex min-h-screen">
         {/* Cloudflare-Style Left Sidebar */}
@@ -267,8 +301,8 @@ export function DashboardShell({
         >
           {/* Top part of Sidebar */}
           <div className="flex flex-col min-h-0 flex-1">
-            {/* Top-Left Account Switcher Header ("info@napcaz.com's... ⌄") */}
-            <div className="h-14 px-3 border-b border-slate-100 flex items-center justify-between relative">
+            {/* Top-Left Account & Role Switcher Header ("info@zeytufan.com's... ⌄") */}
+            <div className="h-14 px-3 flex items-center justify-between relative">
               <button
                 type="button"
                 onClick={() => setAccountDropdownOpen((prev) => !prev)}
@@ -281,12 +315,14 @@ export function DashboardShell({
                   {!sidebarCollapsed && (
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-slate-800 truncate">
-                        {currentAccount.email}&apos;s...
+                        {account.email}&apos;s...
                       </p>
                       <p className="text-[10px] text-slate-400 truncate">
-                        {activeRoles
-                          .map((r) => ROLE_BADGE_META[r].shortLabel)
-                          .join(" + ")}
+                        {activeRoleView === "hub"
+                          ? activeRoles
+                              .map((r) => ROLE_BADGE_META[r].shortLabel)
+                              .join(" + ")
+                          : `Aktif: ${ROLE_BADGE_META[activeRoleView].shortLabel}`}
                       </p>
                     </div>
                   )}
@@ -296,89 +332,84 @@ export function DashboardShell({
                 )}
               </button>
 
-              {/* Account & Multi-Role Combination Popover */}
+              {/* Role Switcher Dropdown for the Logged-in User */}
               {accountDropdownOpen && (
-                <div className="absolute left-3 top-14 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-50 space-y-3">
-                  <div className="flex items-center justify-between px-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Çoklu Rol Hesap Senaryoları
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setAccountDropdownOpen(false)}
-                      className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+                <div className="absolute left-3 top-14 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-2.5 z-50 space-y-2">
+                  <div className="px-2.5 py-1.5 border-b border-slate-100">
+                    <p className="text-xs font-bold text-slate-900">
+                      {account.fullName}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {account.email}
+                    </p>
                   </div>
 
                   <div className="space-y-1">
-                    {(
-                      Object.values(MULTI_ROLE_ACCOUNTS) as MultiRoleAccount[]
-                    ).map((preset) => {
-                      const isCurrent = preset.id === activePresetId;
+                    <p className="px-2.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Rollerim Arasında Geçiş Yap
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectRoleView("hub");
+                        setAccountDropdownOpen(false);
+                      }}
+                      className={`w-full p-2 rounded-xl text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        activeRoleView === "hub"
+                          ? "bg-slate-100 text-slate-900"
+                          : "hover:bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Home className="w-4 h-4 text-slate-600 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 truncate">
+                            Account home (Birleşik Merkez)
+                          </p>
+                          <p className="text-[10px] text-slate-500 truncate">
+                            Sysop + Kurum Sahibi + Danışman
+                          </p>
+                        </div>
+                      </div>
+                      {activeRoleView === "hub" && (
+                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      )}
+                    </button>
+
+                    {availableRoleSwitches.map((item) => {
+                      const isCurrent = activeRoleView === item.role;
                       return (
                         <button
-                          key={preset.id}
+                          key={item.role}
                           type="button"
                           onClick={() => {
-                            onSelectPreset(preset.id);
+                            onSelectRoleView(item.role);
                             setAccountDropdownOpen(false);
                           }}
-                          className={`w-full p-2.5 rounded-xl text-left flex items-start justify-between gap-2 transition-colors cursor-pointer ${
+                          className={`w-full p-2 rounded-xl text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                             isCurrent
                               ? "bg-slate-100 text-slate-900"
                               : "hover:bg-slate-50 text-slate-700"
                           }`}
                         >
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 truncate">
-                              {preset.label}
-                            </p>
-                            <p className="text-[11px] text-slate-500 truncate">
-                              {preset.fullName} ({preset.email})
-                            </p>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="shrink-0">{item.icon}</span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-900 truncate">
+                                {item.label}
+                              </p>
+                              <p className="text-[10px] text-slate-500 truncate">
+                                {item.sublabel}
+                              </p>
+                            </div>
                           </div>
                           {isCurrent && (
-                            <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                           )}
                         </button>
                       );
                     })}
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-100">
-                    <p className="text-[11px] font-semibold text-slate-500 px-1 mb-2">
-                      Aktif Hesaptaki Rolleri Özelleştir:
-                    </p>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {(
-                        ["sysop", "institution", "advisor", "student"] as UserRole[]
-                      ).map((r) => {
-                        const checked = activeRoles.includes(r);
-                        return (
-                          <button
-                            key={r}
-                            type="button"
-                            onClick={() => onToggleRole(r)}
-                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border cursor-pointer ${
-                              checked
-                                ? "bg-slate-900 text-white border-slate-900"
-                                : "bg-white text-slate-600 border-slate-200"
-                            }`}
-                          >
-                            <span
-                              className={`w-2 h-2 rounded-full ${
-                                checked ? "bg-emerald-400" : "bg-slate-300"
-                              }`}
-                            />
-                            <span className="truncate">
-                              {ROLE_BADGE_META[r].shortLabel}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
                   </div>
                 </div>
               )}
@@ -386,7 +417,7 @@ export function DashboardShell({
 
             {/* Sidebar Quick Search Input ("Quick search... ⌘K") */}
             {!sidebarCollapsed && (
-              <div className="px-3 pt-3 pb-2">
+              <div className="px-3 pt-1 pb-2">
                 <button
                   type="button"
                   onClick={() => setCommandModalOpen(true)}
@@ -442,7 +473,7 @@ export function DashboardShell({
                 })}
               </div>
 
-              {/* Dynamic Multi-Role Categorized Sections ("Build", "Protect & connect" equivalent) */}
+              {/* Dynamic Multi-Role Categorized Sections */}
               {visibleRoleGroups.map((group) => (
                 <div key={group.role} className="space-y-0.5">
                   {!sidebarCollapsed && (
@@ -542,53 +573,47 @@ export function DashboardShell({
 
         {/* Right Content Column */}
         <div className="flex-1 flex flex-col min-w-0 bg-white">
-          {/* Top Header Bar (Matches screenshot top bar + Multi-Role Preset Switcher) */}
-          <header className="min-h-13 border-b border-slate-200/70 bg-white px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
-            {/* Left: Quick Multi-Role Scenario Switcher */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-slate-400 mr-1 hidden xl:inline">
-                Rol Kombinasyonu:
-              </span>
-              {(
-                [
-                  {
-                    id: "sysop-institution-advisor",
-                    label: "Sysop + Kurum Sahibi + Danışman",
-                  },
-                  {
-                    id: "institution-advisor",
-                    label: "Kurum Sahibi + Danışman",
-                  },
-                  {
-                    id: "advisor-only",
-                    label: "Sadece Danışman",
-                  },
-                  {
-                    id: "student-only",
-                    label: "Öğrenci",
-                  },
-                ] as { id: MultiRolePresetId; label: string }[]
-              ).map((preset) => {
-                const isSelected = activePresetId === preset.id;
+          {/* Clean Top Bar (Matches screenshot: Role switcher on left, Ask AI / Support / Profile on right) */}
+          <header className="h-14 border-b border-slate-200/70 bg-white px-4 sm:px-6 flex items-center justify-between gap-4">
+            {/* Left: Quick Switcher between the user's assigned roles (Account home, Sysop, Kurum Sahibi, Danışman) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => onSelectRoleView("hub")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  activeRoleView === "hub"
+                    ? "bg-slate-100 text-slate-900 font-semibold"
+                    : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                }`}
+              >
+                <Home className="w-3.5 h-3.5" />
+                <span>Account home</span>
+              </button>
+
+              <div className="h-4 w-px bg-slate-200 mx-1" />
+
+              {availableRoleSwitches.map((item) => {
+                const isSelected = activeRoleView === item.role;
                 return (
                   <button
-                    key={preset.id}
+                    key={item.role}
                     type="button"
-                    onClick={() => onSelectPreset(preset.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                    onClick={() => onSelectRoleView(item.role)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-slate-900 text-white shadow-2xs"
-                        : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/70"
+                        ? "bg-slate-900 text-white font-semibold shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
                     }`}
                   >
-                    {preset.label}
+                    {item.icon}
+                    <span>{ROLE_BADGE_META[item.role].shortLabel}</span>
                   </button>
                 );
               })}
             </div>
 
             {/* Right: Ask AI, Support, User Icon (Exact match to screenshot top-right) */}
-            <div className="flex items-center gap-4 ml-auto">
+            <div className="flex items-center gap-4 shrink-0">
               <button
                 type="button"
                 onClick={() => setAiModalOpen((prev) => !prev)}
@@ -613,10 +638,10 @@ export function DashboardShell({
                 className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer overflow-hidden"
                 aria-label="Kullanıcı Profili"
               >
-                {currentAccount.avatarUrl ? (
+                {account.avatarUrl ? (
                   <img
-                    src={currentAccount.avatarUrl}
-                    alt={currentAccount.fullName}
+                    src={account.avatarUrl}
+                    alt={account.fullName}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -633,7 +658,7 @@ export function DashboardShell({
                 <Sparkles className="w-4 h-4 text-[#f65b1a] shrink-0" />
                 <span>
                   <strong>Zeytufan AI Asistan:</strong> Merhaba{" "}
-                  {currentAccount.fullName}! Aktif{" "}
+                  {account.fullName}!{" "}
                   <strong>
                     {activeRoles
                       .map((r) => ROLE_BADGE_META[r].shortLabel)
