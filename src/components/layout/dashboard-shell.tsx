@@ -30,12 +30,8 @@ import {
   Check,
   LogOut,
 } from "lucide-react";
-import { MULTI_ROLE_ACCOUNTS, ROLE_BADGE_META } from "@/constants";
-import type {
-  MultiRoleAccount,
-  MultiRolePresetId,
-  UserRole,
-} from "@/types";
+import { ROLE_BADGE_META } from "@/constants";
+import type { MultiRoleAccount, UserRole } from "@/types";
 
 interface SidebarNavItem {
   id: string;
