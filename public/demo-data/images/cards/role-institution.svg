@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280" fill="none">
+  <defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="600" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071f17"/>
+      <stop offset="100%" stop-color="#134735"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="280" fill="url(#cg)"/>
+  <circle cx="510" cy="60" r="110" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="460" cy="210" r="80" fill="#55c59d" fill-opacity="0.12"/>
+  <rect x="340" y="54" width="220" height="172" rx="16" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.2"/>
+  <rect x="360" y="78" width="90" height="10" rx="5" fill="#72cc9b"/>
+  <rect x="360" y="100" width="160" height="8" rx="4" fill="#ffffff" fill-opacity="0.65"/>
+  <rect x="360" y="118" width="130" height="8" rx="4" fill="#ffffff" fill-opacity="0.45"/>
+  <rect x="360" y="148" width="52" height="52" rx="10" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="422" y="148" width="52" height="52" rx="10" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="484" y="148" width="52" height="52" rx="10" fill="#72cc9b" fill-opacity="0.35"/>
+</svg>

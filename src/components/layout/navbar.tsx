@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, LayoutDashboard } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function Navbar() {
@@ -21,13 +21,6 @@ export function Navbar() {
           <a href="#referanslar" className="hover:text-[#0b2e22] transition-colors">
             Referanslar
           </a>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-[#165640] font-semibold hover:text-[#0b2e22] transition-colors"
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            Canlı Demo Panel
-          </Link>
         </nav>
 
         <div className="flex items-center gap-3">

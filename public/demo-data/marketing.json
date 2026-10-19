@@ -1,0 +1,95 @@
+{
+  "universityPartners": [
+    {
+      "name": "BAHÇEŞEHİR ÜNİVERSİTESİ",
+      "short": "BAU",
+      "logoUrl": "/demo-data/images/universities/bau.svg"
+    },
+    {
+      "name": "İTÜ",
+      "short": "İTÜ",
+      "logoUrl": "/demo-data/images/universities/itu.svg"
+    },
+    {
+      "name": "ODTÜ",
+      "short": "ODTÜ",
+      "logoUrl": "/demo-data/images/universities/odtu.svg"
+    },
+    {
+      "name": "BİLKENT ÜNİVERSİTESİ",
+      "short": "BİLKENT",
+      "logoUrl": "/demo-data/images/universities/bilkent.svg"
+    },
+    {
+      "name": "KOÇ ÜNİVERSİTESİ",
+      "short": "KOÇ",
+      "logoUrl": "/demo-data/images/universities/koc.svg"
+    },
+    {
+      "name": "SABANCI ÜNİVERSİTESİ",
+      "short": "SABANCI",
+      "logoUrl": "/demo-data/images/universities/sabanci.svg"
+    }
+  ],
+  "roleSolutionCards": [
+    {
+      "role": "student",
+      "badge": "Ücretsiz Öğrenci Hesabı",
+      "title": "Öğrenciler",
+      "imageUrl": "/demo-data/images/cards/role-student.svg",
+      "items": [
+        "Kendi akademik ve kariyer gelişimini takip et",
+        "Danışman öğretmeninle görüşme talepleri oluştur",
+        "Ödev ve görevlerini zamanında yönet",
+        "Tüm transkript ve belgelerini tek yerde sakla"
+      ]
+    },
+    {
+      "role": "advisor",
+      "badge": "Bireysel Paket • Bağımsız Öğretmen",
+      "title": "Bireysel Danışmanlar",
+      "imageUrl": "/demo-data/images/cards/role-advisor.svg",
+      "items": [
+        "Kuruma bağlı olmadan kendi öğrencilerini ekle ve yönet",
+        "Birebir online veya yüz yüze görüşmeleri planla",
+        "Öğrenci bazlı özel gelişim notlarını ve hedefleri tut",
+        "Veli ve öğrencilere profesyonel PDF raporlar oluştur"
+      ]
+    },
+    {
+      "role": "institution",
+      "badge": "Kurumsal Paket • Çoklu Öğretmen & Öğrenci",
+      "title": "Kurumlar",
+      "imageUrl": "/demo-data/images/cards/role-institution.svg",
+      "items": [
+        "Kurum bünyesine kendi öğretmenlerini (danışmanları) ekle",
+        "Öğrencileri kaydet ve ilgili öğretmenlere kolayca ata",
+        "Bölüm, fakülte ve sınıf bazlı organizasyon kur",
+        "Toplu öğrenci aktarımı ve detaylı kurum raporları al"
+      ]
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Zeytufan sayesinde tüm öğrencilerimin gelişimini tek yerden takip edebiliyorum. Bireysel danışmanlık sürecim çok daha verimli ve ölçülebilir hale geldi.",
+      "author": "Doç. Dr. Selin Arı",
+      "role": "Akademik Danışman & Öğretmen",
+      "initials": "SA",
+      "avatarUrl": "/demo-data/images/avatars/selin-ari.svg"
+    },
+    {
+      "quote": "Görüşmelerimi, görevlerimi ve hedeflerimi düzenli bir şekilde takip edebiliyorum. Danışmanımla iletişimim hiç bu kadar hızlı olmamıştı.",
+      "author": "Emre Yıldız",
+      "role": "Üniversite Öğrencisi",
+      "initials": "EY",
+      "avatarUrl": "/demo-data/images/avatars/emre-yildiz.svg"
+    },
+    {
+      "quote": "Kurum olarak 28 öğretmenimizi ve 1.200'den fazla öğrencimizi tek pakette birleştirdik. Danışmanlık süreçlerimizi dijitalleştirmek büyük fark yarattı.",
+      "author": "Mehmet Kaya",
+      "role": "Eğitim Kurumları Direktörü",
+      "initials": "MK",
+      "avatarUrl": "/demo-data/images/avatars/mehmet-kaya.svg"
+    }
+  ]
+}

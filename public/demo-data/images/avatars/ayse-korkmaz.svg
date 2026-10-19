@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071f17"/>
+      <stop offset="100%" stop-color="#267d5c"/>
+    </linearGradient>
+    <clipPath id="c"><circle cx="60" cy="60" r="60"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="120" height="120" fill="url(#g)"/>
+    <circle cx="95" cy="25" r="28" fill="#ffffff" fill-opacity="0.08"/>
+    <path d="M34 52 C34 26, 86 26, 86 52 L90 88 C90 96, 30 96, 30 88 Z" fill="#422618"/>
+    <path d="M24 122 C26 92, 94 92, 96 122 Z" fill="#165640"/>
+    <path d="M50 82 L70 82 L72 98 L48 98 Z" fill="#f5cfb6"/>
+    <ellipse cx="60" cy="56" rx="21" ry="25" fill="#f5cfb6"/>
+    <circle cx="52" cy="54" r="2.2" fill="#1e293b"/>
+    <circle cx="68" cy="54" r="2.2" fill="#1e293b"/>
+    <path d="M54 66 Q60 71 66 66" stroke="#8c4f36" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <path d="M38 46 C44 30, 76 30, 82 46 C72 38, 48 38, 38 46 Z" fill="#422618"/>
+  </g>
+</svg>
