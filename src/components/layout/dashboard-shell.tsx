@@ -30,8 +30,12 @@ import {
   Check,
   LogOut,
 } from "lucide-react";
-import { ROLE_BADGE_META } from "@/constants";
-import type { MultiRoleAccount, UserRole } from "@/types";
+import { MULTI_ROLE_ACCOUNTS, ROLE_BADGE_META } from "@/constants";
+import type {
+  MultiRoleAccount,
+  MultiRolePresetId,
+  UserRole,
+} from "@/types";
 
 interface SidebarNavItem {
   id: string;
@@ -248,6 +252,16 @@ export function DashboardShell({
   const [commandModalOpen, setCommandModalOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
   const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [collapsedCategories, setCollapsedCategories] = useState<
+    Record<string, boolean>
+  >({});
+
+  const toggleCategory = (categoryKey: string) => {
+    setCollapsedCategories((prev) => ({
+      ...prev,
+      [categoryKey]: !prev[categoryKey],
+    }));
+  };
 
   // Keyboard shortcut Cmd+K / Ctrl+K for Quick Search
   useEffect(() => {
@@ -290,20 +304,25 @@ export function DashboardShell({
       item.group.toLowerCase().includes(commandQuery.toLowerCase())
   );
 
+  const generalCategoryItems = TOP_STATIC_ITEMS.filter(
+    (item) => item.id !== "account-home"
+  );
+  const accountHomeItem = TOP_STATIC_ITEMS[0];
+
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
+    <div className="h-screen max-h-screen overflow-hidden bg-white text-slate-900 flex flex-col">
       {/* Main Horizontal Split: Sidebar + Right Area */}
-      <div className="flex-1 flex min-h-screen">
-        {/* Cloudflare-Style Left Sidebar */}
+      <div className="flex-1 flex h-full min-h-0 overflow-hidden">
+        {/* Cloudflare-Style Left Sidebar (Screen Height) */}
         <aside
           className={`${
             sidebarCollapsed ? "w-16" : "w-64"
-          } bg-white border-r border-slate-200/80 shrink-0 flex flex-col justify-between transition-all duration-200 relative z-30`}
+          } h-screen max-h-screen bg-white border-r border-slate-200/80 shrink-0 flex flex-col justify-between transition-all duration-200 relative z-30 overflow-hidden`}
         >
-          {/* Top part of Sidebar */}
-          <div className="flex flex-col min-h-0 flex-1">
+          {/* Top & Middle part of Sidebar */}
+          <div className="flex flex-col min-h-0 flex-1 overflow-hidden">
             {/* Top-Left Account & Role Switcher Header ("info@zeytufan.com's... ⌄") */}
-            <div className="h-14 px-3 flex items-center justify-between relative">
+            <div className="h-14 px-3 flex items-center justify-between relative shrink-0">
               <button
                 type="button"
                 onClick={() => setAccountDropdownOpen((prev) => !prev)}
@@ -418,7 +437,7 @@ export function DashboardShell({
 
             {/* Sidebar Quick Search Input ("Quick search... ⌘K") */}
             {!sidebarCollapsed && (
-              <div className="px-3 pt-1 pb-2">
+              <div className="px-3 pt-1 pb-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setCommandModalOpen(true)}
@@ -435,95 +454,171 @@ export function DashboardShell({
               </div>
             )}
 
-            {/* Scrollable Navigation Groups */}
-            <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-5">
-              {/* Top Ungrouped Items */}
-              <div className="space-y-0.5">
-                {TOP_STATIC_ITEMS.map((item) => {
-                  const isActive = activeSection === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onSectionChange(item.id)}
-                      title={sidebarCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
-                        isActive
-                          ? "bg-slate-100/90 text-slate-900 font-semibold"
-                          : "text-slate-600 hover:bg-slate-100/60 hover:text-slate-900 font-medium"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <span className="text-slate-500 shrink-0">
-                          {item.icon}
-                        </span>
-                        {!sidebarCollapsed && (
-                          <span className="truncate">{item.label}</span>
-                        )}
-                        {!sidebarCollapsed && item.badge && (
-                          <span className="px-1.5 py-0.2 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold">
-                            {item.badge}
-                          </span>
-                        )}
+            {/* Scrollable Navigation Buttons Area */}
+            <nav
+              aria-label="Kenar çubuğu navigasyonu"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2.5 py-2 space-y-3"
+            >
+              {/* Primary Account Home Button */}
+              {accountHomeItem && (
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => onSectionChange(accountHomeItem.id)}
+                    title={sidebarCollapsed ? accountHomeItem.label : undefined}
+                    className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                      activeSection === accountHomeItem.id
+                        ? "bg-slate-100/90 text-slate-900 font-semibold"
+                        : "text-slate-600 hover:bg-slate-100/60 hover:text-slate-900 font-medium"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-slate-500 shrink-0">
+                        {accountHomeItem.icon}
                       </span>
-                      {!sidebarCollapsed && item.hasChevron && (
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      {!sidebarCollapsed && (
+                        <span className="truncate">{accountHomeItem.label}</span>
                       )}
-                    </button>
-                  );
-                })}
+                    </span>
+                  </button>
+                </div>
+              )}
+
+              {/* Collapsible General Category */}
+              <div className="space-y-0.5">
+                {!sidebarCollapsed && (
+                  <button
+                    type="button"
+                    onClick={() => toggleCategory("general")}
+                    aria-expanded={!collapsedCategories["general"]}
+                    className="w-full px-2.5 py-1.5 rounded-md flex items-center justify-between text-[11px] font-semibold text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    <span className="truncate">Genel & Gözlem</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ${
+                        collapsedCategories["general"] ? "-rotate-90" : "rotate-0"
+                      }`}
+                    />
+                  </button>
+                )}
+
+                {(!collapsedCategories["general"] || sidebarCollapsed) && (
+                  <div className="space-y-0.5">
+                    {generalCategoryItems.map((item) => {
+                      const isActive = activeSection === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => onSectionChange(item.id)}
+                          title={sidebarCollapsed ? item.label : undefined}
+                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                            isActive
+                              ? "bg-slate-100/90 text-slate-900 font-semibold"
+                              : "text-slate-600 hover:bg-slate-100/60 hover:text-slate-900 font-medium"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span className="text-slate-500 shrink-0">
+                              {item.icon}
+                            </span>
+                            {!sidebarCollapsed && (
+                              <span className="truncate">{item.label}</span>
+                            )}
+                            {!sidebarCollapsed && item.badge && (
+                              <span className="px-1.5 py-0.2 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold">
+                                {item.badge}
+                              </span>
+                            )}
+                          </span>
+                          {!sidebarCollapsed && item.hasChevron && (
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              {/* Dynamic Multi-Role Categorized Sections */}
-              {visibleRoleGroups.map((group) => (
-                <div key={group.role} className="space-y-0.5">
-                  {!sidebarCollapsed && (
-                    <div className="px-2.5 pb-1 flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-slate-400">
-                        {group.groupTitle}
-                      </span>
-                    </div>
-                  )}
-                  {group.items.map((item) => {
-                    const isActive = activeSection === item.id;
-                    return (
+              {/* Dynamic Multi-Role Collapsible Categories */}
+              {visibleRoleGroups.map((group) => {
+                const isCategoryCollapsed = !!collapsedCategories[group.role];
+                const hasActiveItem = group.items.some(
+                  (item) => item.id === activeSection
+                );
+                return (
+                  <div key={group.role} className="space-y-0.5">
+                    {!sidebarCollapsed && (
                       <button
-                        key={item.id}
                         type="button"
-                        onClick={() => onSectionChange(item.id)}
-                        title={sidebarCollapsed ? item.label : undefined}
-                        className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
-                          isActive
-                            ? "bg-slate-100/90 text-slate-900 font-semibold"
-                            : "text-slate-600 hover:bg-slate-100/60 hover:text-slate-900 font-medium"
+                        onClick={() => toggleCategory(group.role)}
+                        aria-expanded={!isCategoryCollapsed}
+                        className={`w-full px-2.5 py-1.5 rounded-md flex items-center justify-between text-[11px] font-semibold transition-colors cursor-pointer ${
+                          hasActiveItem
+                            ? "text-slate-700 hover:bg-slate-50"
+                            : "text-slate-400 hover:text-slate-700 hover:bg-slate-50"
                         }`}
                       >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-slate-500 shrink-0">
-                            {item.icon}
+                        <span className="truncate">{group.groupTitle}</span>
+                        <span className="inline-flex items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] font-medium text-slate-400">
+                            {group.items.length}
                           </span>
-                          {!sidebarCollapsed && (
-                            <span className="truncate">{item.label}</span>
-                          )}
-                          {!sidebarCollapsed && item.badge && (
-                            <span className="px-1.5 py-0.2 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold">
-                              {item.badge}
-                            </span>
-                          )}
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                              isCategoryCollapsed ? "-rotate-90" : "rotate-0"
+                            }`}
+                          />
                         </span>
-                        {!sidebarCollapsed && item.hasChevron && (
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        )}
                       </button>
-                    );
-                  })}
-                </div>
-              ))}
+                    )}
+
+                    {(!isCategoryCollapsed || sidebarCollapsed) && (
+                      <div className="space-y-0.5">
+                        {group.items.map((item) => {
+                          const isActive = activeSection === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => onSectionChange(item.id)}
+                              title={sidebarCollapsed ? item.label : undefined}
+                              className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                                isActive
+                                  ? "bg-slate-100/90 text-slate-900 font-semibold"
+                                  : "text-slate-600 hover:bg-slate-100/60 hover:text-slate-900 font-medium"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5 min-w-0">
+                                <span className="text-slate-500 shrink-0">
+                                  {item.icon}
+                                </span>
+                                {!sidebarCollapsed && (
+                                  <span className="truncate">{item.label}</span>
+                                )}
+                                {!sidebarCollapsed && item.badge && (
+                                  <span className="px-1.5 py-0.2 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold">
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </span>
+                              {!sidebarCollapsed && item.hasChevron && (
+                                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </nav>
           </div>
 
           {/* Bottom Manage Account & Collapse Footer */}
-          <div className="border-t border-slate-200/70">
+          <div className="border-t border-slate-200/70 shrink-0 bg-white">
             <div className="p-2">
               <button
                 type="button"
@@ -573,9 +668,9 @@ export function DashboardShell({
         </aside>
 
         {/* Right Content Column */}
-        <div className="flex-1 flex flex-col min-w-0 bg-white">
+        <div className="flex-1 flex flex-col min-w-0 h-screen max-h-screen overflow-hidden bg-white">
           {/* Clean Top Bar (Matches screenshot: Role switcher on left, Ask AI / Support / Profile on right) */}
-          <header className="h-14 border-b border-slate-200/70 bg-white px-4 sm:px-6 flex items-center justify-between gap-4">
+          <header className="h-14 shrink-0 border-b border-slate-200/70 bg-white px-4 sm:px-6 flex items-center justify-between gap-4">
             {/* Left: Quick Switcher between the user's assigned roles (Account home, Sysop, Kurum Sahibi, Danışman) */}
             <div className="flex items-center gap-1.5 overflow-x-auto">
               <button
@@ -654,7 +749,7 @@ export function DashboardShell({
 
           {/* Ask AI Assistant Quick Drawer */}
           {aiModalOpen && (
-            <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-4">
+            <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-center gap-2.5 text-xs text-slate-700">
                 <Sparkles className="w-4 h-4 text-[#f65b1a] shrink-0" />
                 <span>
@@ -679,8 +774,10 @@ export function DashboardShell({
             </div>
           )}
 
-          {/* Main View Canvas */}
-          <main className="flex-1 p-4 sm:p-7 bg-white">{children}</main>
+          {/* Main View Canvas (Scrolls independently from screen-height sidebar) */}
+          <main className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-7 bg-white">
+            {children}
+          </main>
         </div>
       </div>
 
