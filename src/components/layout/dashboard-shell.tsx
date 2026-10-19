@@ -254,11 +254,11 @@ export function DashboardShell({
               <div className="h-6 w-px bg-slate-200" />
 
               <div className="flex items-center gap-2.5">
-                <div
-                  className={`w-9 h-9 rounded-full ${profile.avatarColor} text-white text-xs font-bold flex items-center justify-center shrink-0`}
-                >
-                  {profile.avatarInitials}
-                </div>
+                <img
+                  src={profile.avatarUrl}
+                  alt={profile.fullName}
+                  className="w-9 h-9 rounded-full object-cover border border-emerald-900/15 shrink-0"
+                />
                 <div className="hidden sm:block text-left">
                   <p className="text-xs font-bold text-[#0b2e22] leading-tight">
                     {profile.fullName}
