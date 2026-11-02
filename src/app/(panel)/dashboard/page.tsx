@@ -4,6 +4,13 @@ import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { AccountHomeView } from "@/widgets/dashboard/account-home.widget";
+import {
+  AccountSettingsSupportView,
+  DomainsWorkspacesView,
+  ObservabilityAnalyticsView,
+  RecentsAuditView,
+  SysopInfrastructureHealthView,
+} from "@/widgets/dashboard/hub-subpages.widget";
 import { StudentDashboardView } from "@/widgets/dashboard/student-overview.widget";
 import { AdvisorDashboardView } from "@/widgets/dashboard/advisor-overview.widget";
 import { InstitutionDashboardView } from "@/widgets/dashboard/institution-overview.widget";
@@ -129,6 +136,32 @@ function DashboardContent() {
 
   const renderSectionView = () => {
     switch (activeSection) {
+      case "recents":
+        return <RecentsAuditView onNavigateSection={handleSectionChange} />;
+      case "domains":
+        return (
+          <DomainsWorkspacesView onNavigateSection={handleSectionChange} />
+        );
+      case "observability":
+        return (
+          <ObservabilityAnalyticsView onNavigateSection={handleSectionChange} />
+        );
+      case "account-settings":
+        return (
+          <AccountSettingsSupportView
+            account={currentAccount}
+            initialTab="settings"
+            onNavigateSection={handleSectionChange}
+          />
+        );
+      case "support":
+        return (
+          <AccountSettingsSupportView
+            account={currentAccount}
+            initialTab="support"
+            onNavigateSection={handleSectionChange}
+          />
+        );
       case "packages":
         return (
           <div className="space-y-6">
@@ -190,9 +223,10 @@ function DashboardContent() {
       // SYSOP / DEALERS MODULES
       case "sysop-dealers":
         return <EduStoreDealersWidget defaultTab="dealers" />;
+      case "sysop-health":
+        return <SysopInfrastructureHealthView />;
       case "sysop-overview":
       case "sysop-institutions":
-      case "sysop-health":
         return <SysopDashboardView onNavigateSection={handleSectionChange} />;
 
       // STUDENT PORTAL MODULES
@@ -219,10 +253,7 @@ function DashboardContent() {
       activeSection={activeSection}
       onSectionChange={handleSectionChange}
     >
-      {activeSection === "account-home" ||
-      activeSection === "recents" ||
-      activeSection === "domains" ||
-      activeSection === "observability" ? (
+      {activeSection === "account-home" ? (
         <AccountHomeView
           account={currentAccount}
           activeRoles={activeRoles}

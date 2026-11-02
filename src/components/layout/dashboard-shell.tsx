@@ -641,9 +641,9 @@ export function DashboardShell({
             <div className="p-2">
               <button
                 type="button"
-                onClick={() => onSectionChange("packages")}
+                onClick={() => onSectionChange("account-settings")}
                 className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  activeSection === "packages"
+                  activeSection === "account-settings"
                     ? "bg-slate-100 text-slate-900 font-semibold"
                     : "text-slate-600 hover:bg-slate-100/60 hover:text-slate-900"
                 }`}
@@ -703,7 +703,7 @@ export function DashboardShell({
 
               <button
                 type="button"
-                onClick={() => onSectionChange("packages")}
+                onClick={() => onSectionChange("support")}
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5 text-slate-500" />
