@@ -78,74 +78,83 @@ const TOP_STATIC_ITEMS: SidebarNavItem[] = [
 const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
   {
     role: "advisor",
-    groupTitle: "Danışmanlık & Koçluk",
+    groupTitle: "Eğitim Koçluğu & Analiz",
     items: [
       {
         id: "advisor-overview",
-        label: "Danışman Paneli",
+        label: "Koçluk Paneli & Öğrenci Kayıt",
         icon: <UserCheck className="w-4 h-4" />,
         hasChevron: true,
       },
       {
-        id: "advisor-students",
-        label: "Öğrencilerim",
-        icon: <Users className="w-4 h-4" />,
+        id: "advisor-planning",
+        label: "Haftalık Plan & Ödev (AI)",
+        icon: <CheckSquare className="w-4 h-4" />,
+        badge: "AI",
+        hasChevron: true,
+      },
+      {
+        id: "advisor-exams",
+        label: "Deneme & Eksik Konu Analizi",
+        icon: <Activity className="w-4 h-4" />,
+        badge: "10K Soru",
+        hasChevron: true,
+      },
+      {
+        id: "advisor-tracking",
+        label: "Soru, Ders & Kaynak Takibi",
+        icon: <BookOpen className="w-4 h-4" />,
         hasChevron: true,
       },
       {
         id: "advisor-meetings",
-        label: "Görüşmeler & Takvim",
+        label: "Akıllı Takvim & Zoom",
         icon: <Video className="w-4 h-4" />,
         hasChevron: true,
       },
       {
-        id: "advisor-tasks",
-        label: "Görevler & Notlar",
-        icon: <CheckSquare className="w-4 h-4" />,
+        id: "advisor-reports-sms",
+        label: "Gelişim Raporu & SMS",
+        icon: <Users className="w-4 h-4" />,
         hasChevron: true,
       },
     ],
   },
   {
     role: "institution",
-    groupTitle: "Kurum Sahibi & Yönetim",
+    groupTitle: "Kurum, Ön Muhasebe & Mağaza",
     items: [
       {
         id: "institution-overview",
-        label: "Kurum Özeti",
+        label: "Kurum & Alt Koç Yönetimi",
         icon: <Building2 className="w-4 h-4" />,
         hasChevron: true,
       },
       {
-        id: "institution-advisors",
-        label: "Danışman Kadrosu",
-        icon: <UserCheck className="w-4 h-4" />,
+        id: "institution-accounting",
+        label: "Ön Muhasebe, Taksit & Kasa",
+        icon: <CreditCard className="w-4 h-4" />,
+        badge: "Kasa",
         hasChevron: true,
       },
       {
-        id: "institution-students",
-        label: "Öğrenci & Atamalar",
-        icon: <GraduationCap className="w-4 h-4" />,
-        hasChevron: true,
-      },
-      {
-        id: "institution-departments",
-        label: "Bölümler & Raporlar",
+        id: "institution-store",
+        label: "Online Edu Mağaza",
         icon: <Layers className="w-4 h-4" />,
         hasChevron: true,
       },
       {
         id: "packages",
-        label: "Paket & Faturalama",
+        label: "Lisans & Paket Özelleştir",
         icon: <CreditCard className="w-4 h-4" />,
-        badge: "New",
+        badge: "240 Gün",
         hasChevron: true,
       },
     ],
   },
   {
     role: "sysop",
-    groupTitle: "Sysop & Platform",
+    groupTitle: "Sysop & Bayilik Ağı",
     items: [
       {
         id: "sysop-overview",
@@ -154,14 +163,15 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
         hasChevron: true,
       },
       {
-        id: "sysop-institutions",
-        label: "Abone Kurumlar",
-        icon: <Building2 className="w-4 h-4" />,
+        id: "sysop-dealers",
+        label: "Bayiler & 81 İl Satış Noktası",
+        icon: <Globe className="w-4 h-4" />,
+        badge: "Bayi",
         hasChevron: true,
       },
       {
         id: "sysop-health",
-        label: "Altyapı & Sağlık",
+        label: "Altyapı, Zoom & SMS Servisi",
         icon: <Server className="w-4 h-4" />,
         hasChevron: true,
       },
@@ -169,17 +179,30 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
   },
   {
     role: "student",
-    groupTitle: "Öğrenci Portalı",
+    groupTitle: "Öğrenci Koçluk Portalı",
     items: [
       {
         id: "student-overview",
-        label: "Akademik Durumum",
+        label: "Koçluk & Gelişim Özeti",
         icon: <GraduationCap className="w-4 h-4" />,
         hasChevron: true,
       },
       {
         id: "student-courses",
-        label: "Derslerim & Görüşme",
+        label: "Haftalık Çalışma Planım",
+        icon: <CheckSquare className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "student-exams",
+        label: "Kendi Testini Çöz & Video Çözüm",
+        icon: <Activity className="w-4 h-4" />,
+        badge: "Online",
+        hasChevron: true,
+      },
+      {
+        id: "student-tracking",
+        label: "Soru & Kaynak Kitap Takibim",
         icon: <BookOpen className="w-4 h-4" />,
         hasChevron: true,
       },
@@ -258,26 +281,6 @@ export function DashboardShell({
       [categoryKey]: !prev[categoryKey],
     }));
   };
-
-  // Auto-open the category if activeSection belongs to a collapsed group
-  useEffect(() => {
-    if (["recents", "domains", "observability"].includes(activeSection)) {
-      setCollapsedCategories((prev) =>
-        prev["general"] ? { ...prev, general: false } : prev
-      );
-      return;
-    }
-    const matchedGroup = ROLE_SIDEBAR_GROUPS.find((group) =>
-      group.items.some((item) => item.id === activeSection)
-    );
-    if (matchedGroup) {
-      setCollapsedCategories((prev) =>
-        prev[matchedGroup.role]
-          ? { ...prev, [matchedGroup.role]: false }
-          : prev
-      );
-    }
-  }, [activeSection]);
 
   // Keyboard shortcut Cmd+K / Ctrl+K for Quick Search
   useEffect(() => {

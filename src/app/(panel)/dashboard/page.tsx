@@ -9,21 +9,33 @@ import { AdvisorDashboardView } from "@/widgets/dashboard/advisor-overview.widge
 import { InstitutionDashboardView } from "@/widgets/dashboard/institution-overview.widget";
 import { SysopDashboardView } from "@/widgets/dashboard/sysop-overview.widget";
 import { PackagingMatrixWidget } from "@/widgets/billing/pricing-matrix.widget";
+import { WeeklyPlannerAiWidget } from "@/widgets/edumy/weekly-planner-ai.widget";
+import { ExamCenterAnalysisWidget } from "@/widgets/edumy/exam-center-analysis.widget";
+import { QuestionResourceTrackerWidget } from "@/widgets/edumy/question-resource-tracker.widget";
+import { SmartCalendarZoomWidget } from "@/widgets/edumy/smart-calendar-zoom.widget";
+import { PreAccountingFinanceWidget } from "@/widgets/edumy/pre-accounting-finance.widget";
+import { ReportsSmsCenterWidget } from "@/widgets/edumy/reports-sms-center.widget";
+import { EduStoreDealersWidget } from "@/widgets/edumy/edu-store-dealers.widget";
 import { WidgetCard } from "@/components/ui/widget-card";
-import { MULTI_ROLE_ACCOUNTS, ROLE_BADGE_META, ROLE_PROFILES } from "@/constants";
+import {
+  MULTI_ROLE_ACCOUNTS,
+  ROLE_BADGE_META,
+  ROLE_PROFILES,
+} from "@/constants";
 import type { MultiRoleAccount, UserRole } from "@/types";
 
 function DashboardContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const roleParam = searchParams.get("role") as UserRole | null;
+  const sectionParam = searchParams.get("section");
 
   // Logged-in user always has Sysop + Kurum Sahibi + Danışman roles assigned
   // (plus student if they logged in via student demo)
   const activeRoles: UserRole[] =
     roleParam === "student"
       ? ["sysop", "institution", "advisor", "student"]
-      : ["sysop", "institution", "advisor"];
+      : ["sysop", "institution", "advisor", "student"];
 
   const baseAccount = MULTI_ROLE_ACCOUNTS["sysop-institution-advisor"];
   const profileFromRole =
@@ -43,10 +55,48 @@ function DashboardContent() {
         roles: activeRoles,
       };
 
-  const [activeSection, setActiveSection] = useState<string>("account-home");
-  const [selectedPackageId, setSelectedPackageId] = useState<string>(
-    "pkg-institution-enterprise"
-  );
+  const [manualSection, setManualSection] = useState<string | null>(null);
+  const [selectedPackageId, setSelectedPackageId] =
+    useState<string>("pkg-edumy-silver");
+
+  const activeSection =
+    manualSection ??
+    (sectionParam
+      ? sectionParam
+      : roleParam === "advisor"
+        ? "advisor-overview"
+        : roleParam === "institution"
+          ? "institution-overview"
+          : roleParam === "sysop"
+            ? "sysop-overview"
+            : roleParam === "student"
+              ? "student-overview"
+              : "account-home");
+
+  const handleSectionChange = (nextSection: string) => {
+    setManualSection(nextSection);
+    if (nextSection.startsWith("advisor-")) {
+      router.replace(`/dashboard?role=advisor&section=${nextSection}`, {
+        scroll: false,
+      });
+    } else if (nextSection.startsWith("institution-")) {
+      router.replace(`/dashboard?role=institution&section=${nextSection}`, {
+        scroll: false,
+      });
+    } else if (nextSection.startsWith("sysop-")) {
+      router.replace(`/dashboard?role=sysop&section=${nextSection}`, {
+        scroll: false,
+      });
+    } else if (nextSection.startsWith("student-")) {
+      router.replace(`/dashboard?role=student&section=${nextSection}`, {
+        scroll: false,
+      });
+    } else {
+      router.replace(`/dashboard?section=${nextSection}`, {
+        scroll: false,
+      });
+    }
+  };
 
   const isAdvisorSection = activeSection.startsWith("advisor-");
   const isInstitutionSection = activeSection.startsWith("institution-");
@@ -65,7 +115,7 @@ function DashboardContent() {
 
   const handleSelectRoleView = (target: UserRole | "hub") => {
     if (target === "hub") {
-      setActiveSection("account-home");
+      handleSectionChange("account-home");
       return;
     }
     const sectionMap: Record<UserRole, string> = {
@@ -74,8 +124,90 @@ function DashboardContent() {
       advisor: "advisor-overview",
       student: "student-overview",
     };
-    setActiveSection(sectionMap[target]);
-    router.replace(`/dashboard?role=${target}`, { scroll: false });
+    handleSectionChange(sectionMap[target]);
+  };
+
+  const renderSectionView = () => {
+    switch (activeSection) {
+      case "packages":
+        return (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+                EduMy Paket, Lisans ve Özelleştirme Merkezi
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Aktif rolleriniz:{" "}
+                {activeRoles
+                  .map((r) => ROLE_BADGE_META[r].shortLabel)
+                  .join(" + ")}{" "}
+                • Bireysel Koç Lisansı (Standart, Silver, Gold - 240 Gün) ve
+                Kurumsal Bayi Lisansınızı özelleştirin
+              </p>
+            </div>
+            <WidgetCard
+              title="Paket Türü ve Paket Özelliği Seçerek İhtiyacınıza Göre EduMy Oluşturun"
+              subtitle="Bireysel / Kurumsal • Yazılım Lisansı / Yazılım Lisansı & Deneme Paketi"
+            >
+              <PackagingMatrixWidget
+                compact
+                activePackageId={selectedPackageId}
+                onSelectPackage={(pkgId) => setSelectedPackageId(pkgId)}
+              />
+            </WidgetCard>
+          </div>
+        );
+
+      // ADVISOR / COACH MODULES
+      case "advisor-planning":
+      case "advisor-tasks":
+        return <WeeklyPlannerAiWidget />;
+      case "advisor-exams":
+        return <ExamCenterAnalysisWidget />;
+      case "advisor-tracking":
+        return <QuestionResourceTrackerWidget />;
+      case "advisor-meetings":
+        return <SmartCalendarZoomWidget />;
+      case "advisor-reports-sms":
+        return <ReportsSmsCenterWidget />;
+      case "advisor-overview":
+      case "advisor-students":
+        return <AdvisorDashboardView onNavigateSection={handleSectionChange} />;
+
+      // INSTITUTION / DEALER MODULES
+      case "institution-accounting":
+        return <PreAccountingFinanceWidget />;
+      case "institution-store":
+        return <EduStoreDealersWidget defaultTab="store" />;
+      case "institution-overview":
+      case "institution-advisors":
+      case "institution-students":
+      case "institution-departments":
+        return (
+          <InstitutionDashboardView onNavigateSection={handleSectionChange} />
+        );
+
+      // SYSOP / DEALERS MODULES
+      case "sysop-dealers":
+        return <EduStoreDealersWidget defaultTab="dealers" />;
+      case "sysop-overview":
+      case "sysop-institutions":
+      case "sysop-health":
+        return <SysopDashboardView onNavigateSection={handleSectionChange} />;
+
+      // STUDENT PORTAL MODULES
+      case "student-courses":
+        return <WeeklyPlannerAiWidget isStudentView />;
+      case "student-exams":
+        return <ExamCenterAnalysisWidget isStudentView />;
+      case "student-tracking":
+        return <QuestionResourceTrackerWidget isStudentView />;
+      case "student-overview":
+        return <StudentDashboardView onNavigateSection={handleSectionChange} />;
+
+      default:
+        return <AdvisorDashboardView onNavigateSection={handleSectionChange} />;
+    }
   };
 
   return (
@@ -85,7 +217,7 @@ function DashboardContent() {
       activeRoleView={activeRoleView}
       onSelectRoleView={handleSelectRoleView}
       activeSection={activeSection}
-      onSectionChange={setActiveSection}
+      onSectionChange={handleSectionChange}
     >
       {activeSection === "account-home" ||
       activeSection === "recents" ||
@@ -95,45 +227,11 @@ function DashboardContent() {
           account={currentAccount}
           activeRoles={activeRoles}
           onSelectRoleView={handleSelectRoleView}
-          onNavigateSection={setActiveSection}
+          onNavigateSection={handleSectionChange}
         />
       ) : (
         <div className="max-w-[1360px] mx-auto space-y-6">
-          {activeSection === "packages" ? (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Hesap, Rol ve Paket Yönetimi
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  Aktif rolleriniz:{" "}
-                  {activeRoles
-                    .map((r) => ROLE_BADGE_META[r].shortLabel)
-                    .join(" + ")}{" "}
-                  • Bireysel danışman kotanızı ve kurumsal öğretmen/öğrenci
-                  lisanslarınızı tek hesaptan yönetin
-                </p>
-              </div>
-              <WidgetCard
-                title="Aktif Paket ve Ölçeklendirme Seçenekleri"
-                subtitle="İhtiyacınıza göre bireysel danışman kotanızı veya kurumsal öğretmen/öğrenci lisansınızı yükseltin"
-              >
-                <PackagingMatrixWidget
-                  compact
-                  activePackageId={selectedPackageId}
-                  onSelectPackage={(pkgId) => setSelectedPackageId(pkgId)}
-                />
-              </WidgetCard>
-            </div>
-          ) : isSysopSection ? (
-            <SysopDashboardView />
-          ) : isInstitutionSection ? (
-            <InstitutionDashboardView />
-          ) : isStudentSection ? (
-            <StudentDashboardView />
-          ) : (
-            <AdvisorDashboardView />
-          )}
+          {renderSectionView()}
         </div>
       )}
     </DashboardShell>

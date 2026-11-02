@@ -35,7 +35,7 @@ function RegisterFormContent() {
   );
 
   const [selectedPackageId, setSelectedPackageId] = useState<string>(
-    searchParams.get("pkg") || "pkg-advisor-pro"
+    searchParams.get("pkg") || "pkg-edumy-silver"
   );
 
   const [fullName, setFullName] = useState("");
@@ -49,14 +49,35 @@ function RegisterFormContent() {
     e.preventDefault();
     const targetRole =
       accountCategory === "institution" ? "institution" : individualSubRole;
-    router.push(`/dashboard?role=${targetRole}`);
+    const defaultSectionMap = {
+      institution: "institution-overview",
+      advisor: "advisor-overview",
+      student: "student-overview",
+    } as const;
+    router.push(
+      `/dashboard?role=${targetRole}&section=${defaultSectionMap[targetRole]}`
+    );
   };
 
-  const availablePackages = SUBSCRIPTION_PACKAGES.filter((p) =>
+  const availablePackages =
     accountCategory === "institution"
-      ? p.target === "institution"
-      : p.target === individualSubRole
-  );
+      ? SUBSCRIPTION_PACKAGES.filter((p) => p.target === "institution")
+      : individualSubRole === "student"
+        ? [
+            {
+              id: "pkg-student-free",
+              name: "Öğrenci Portalı",
+              target: "student" as const,
+              description: "Koç davet kodu ile ücretsiz öğrenci portalı",
+              monthlyPrice: 0,
+              yearlyPrice: 0,
+              studentLimit: 1,
+              advisorLimit: 1,
+              features: [],
+              ctaLabel: "Ücretsiz Katıl",
+            },
+          ]
+        : SUBSCRIPTION_PACKAGES.filter((p) => p.target === "advisor");
 
   return (
     <div className="min-h-screen bg-[#f6f8f7] flex items-center justify-center p-4 sm:p-6">
@@ -81,10 +102,14 @@ function RegisterFormContent() {
                 type="button"
                 onClick={() => {
                   setAccountCategory("individual");
-                  setSelectedPackageId(
+                  const nextPkg =
                     individualSubRole === "advisor"
-                      ? "pkg-advisor-pro"
-                      : "pkg-student-free"
+                      ? "pkg-edumy-silver"
+                      : "pkg-student-free";
+                  setSelectedPackageId(nextPkg);
+                  router.replace(
+                    `/register?type=${individualSubRole}&pkg=${nextPkg}`,
+                    { scroll: false }
                   );
                 }}
                 className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -102,6 +127,10 @@ function RegisterFormContent() {
                 onClick={() => {
                   setAccountCategory("institution");
                   setSelectedPackageId("pkg-institution-enterprise");
+                  router.replace(
+                    "/register?type=institution&pkg=pkg-institution-enterprise",
+                    { scroll: false }
+                  );
                 }}
                 className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   accountCategory === "institution"
@@ -125,7 +154,11 @@ function RegisterFormContent() {
                     type="button"
                     onClick={() => {
                       setIndividualSubRole("advisor");
-                      setSelectedPackageId("pkg-advisor-pro");
+                      setSelectedPackageId("pkg-edumy-silver");
+                      router.replace(
+                        "/register?type=advisor&pkg=pkg-edumy-silver",
+                        { scroll: false }
+                      );
                     }}
                     className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                       individualSubRole === "advisor"
@@ -141,6 +174,10 @@ function RegisterFormContent() {
                     onClick={() => {
                       setIndividualSubRole("student");
                       setSelectedPackageId("pkg-student-free");
+                      router.replace(
+                        "/register?type=student&pkg=pkg-student-free",
+                        { scroll: false }
+                      );
                     }}
                     className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                       individualSubRole === "student"
@@ -170,7 +207,16 @@ function RegisterFormContent() {
                   <button
                     key={pkg.id}
                     type="button"
-                    onClick={() => setSelectedPackageId(pkg.id)}
+                    onClick={() => {
+                      setSelectedPackageId(pkg.id);
+                      const typeSlug =
+                        accountCategory === "institution"
+                          ? "institution"
+                          : individualSubRole;
+                      router.replace(`/register?type=${typeSlug}&pkg=${pkg.id}`, {
+                        scroll: false,
+                      });
+                    }}
                     className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
                       selectedPackageId === pkg.id
                         ? "border-[#0b2e22] bg-[#f2f9f6]"

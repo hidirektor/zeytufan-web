@@ -51,14 +51,14 @@ interface RecentActionItem {
 const ALL_WORKSPACES: WorkspaceDomainItem[] = [
   {
     id: "ws-inst-1",
-    domain: "modernkolej.edu.tr",
+    domain: "portal.moderncollege.edu",
     subtitle: "Kurum Sahibi • 28 Danışman, 1.248 Öğrenci",
     role: "institution",
     targetSection: "institution-overview",
   },
   {
     id: "ws-adv-1",
-    domain: "danismanlik.modernkolej.edu.tr",
+    domain: "advisor.moderncollege.edu",
     subtitle: "Danışman Portföyüm • 48 Aktif Öğrenci",
     role: "advisor",
     targetSection: "advisor-overview",
@@ -72,14 +72,14 @@ const ALL_WORKSPACES: WorkspaceDomainItem[] = [
   },
   {
     id: "ws-inst-2",
-    domain: "bilimakademi.com",
+    domain: "app.scienceacademy.com",
     subtitle: "Kurum Sahibi & Danışman • 640 Öğrenci",
     role: "institution",
     targetSection: "institution-advisors",
   },
   {
     id: "ws-stu-1",
-    domain: "ogrenci.bahcesehir.edu.tr",
+    domain: "student.bau.edu.tr",
     subtitle: "Öğrenci Akademik Takip Alanı",
     role: "student",
     targetSection: "student-overview",
@@ -111,7 +111,7 @@ const ALL_RECENTS: RecentActionItem[] = [
   {
     id: "rec-4",
     category: "Kurumlar",
-    title: "modernkolej.edu.tr",
+    title: "portal.moderncollege.edu",
     role: "institution",
     targetSection: "institution-overview",
   },

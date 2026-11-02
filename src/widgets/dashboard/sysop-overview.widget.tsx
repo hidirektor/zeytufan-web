@@ -4,6 +4,8 @@ import { useState } from "react";
 import {
   Building2,
   CreditCard,
+  MapPin,
+  RotateCcw,
   Server,
   ShieldCheck,
   TrendingUp,
@@ -16,12 +18,21 @@ import {
   SYSOP_GROWTH_MONTHS,
   SYSOP_HEALTH_STATUS,
   SYSOP_INSTITUTION_DONUT,
-  SYSOP_RECENT_ACTIVITIES,
-  SYSOP_RECENT_INSTITUTIONS,
   SYSOP_STATS,
 } from "@/constants";
+import { useEduMyBackend } from "@/context/edumy-backend.context";
 
-export function SysopDashboardView() {
+export function SysopDashboardView({
+  onNavigateSection,
+}: {
+  onNavigateSection?: (section: string) => void;
+}) {
+  const {
+    institutions,
+    recentActivities,
+    dealers,
+    resetDemoBackend,
+  } = useEduMyBackend();
   const [dateRange, setDateRange] = useState("Son 30 Gün");
 
   return (
@@ -30,22 +41,45 @@ export function SysopDashboardView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#0b2e22] tracking-tight">
-            Sistem Özeti
+            Sysop • EduMy & Başarı Atölyesi Genel Merkez Yönetimi
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Platform genelinde güncel veriler, kurum ve bireysel danışman abonelikleri
+            46.800+ Öğrenci, 658+ Uzman Eğitmen, 500+ Kurumsal Deneme Sınavı ve
+            Türkiye Geneli Bayilik Ağı
           </p>
         </div>
 
-        <select
-          value={dateRange}
-          onChange={(e) => setDateRange(e.target.value)}
-          className="text-xs font-semibold bg-white border border-slate-200/90 rounded-xl px-3.5 py-2 text-[#0b2e22] self-start sm:self-auto focus:outline-none"
-        >
-          <option value="Son 30 Gün">Son 30 Gün</option>
-          <option value="Son 90 Gün">Son 90 Gün</option>
-          <option value="2025 - 2026 Dönemi">2025 - 2026 Dönemi</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          {onNavigateSection && (
+            <button
+              type="button"
+              onClick={() => onNavigateSection("sysop-dealers")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0b2e22] text-white text-xs font-bold cursor-pointer"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>Bayiler & Satış Noktaları ({dealers.length})</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={resetDemoBackend}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Demo Veritabanını Sıfırla</span>
+          </button>
+
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            className="text-xs font-semibold bg-white border border-slate-200/90 rounded-xl px-3.5 py-2 text-[#0b2e22] focus:outline-none"
+          >
+            <option value="Son 30 Gün">Son 30 Gün</option>
+            <option value="Son 90 Gün">Son 90 Gün</option>
+            <option value="2025 - 2026 Dönemi">2025 - 2026 Dönemi</option>
+          </select>
+        </div>
       </div>
 
       {/* 4 KPI Cards */}
@@ -58,22 +92,22 @@ export function SysopDashboardView() {
       {/* Middle Row: Kullanıcı Artışı (Line Chart) & Kurum Dağılımı (Donut) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <WidgetCard
-          title="Kullanıcı Artışı"
-          subtitle="Öğrenciler, Bireysel Danışmanlar ve Kurumların aylık büyüme grafiği"
+          title="Türkiye Geneli Lisans & Kullanıcı Artışı"
+          subtitle="Öğrenciler, Bireysel Koçlar ve Başarı Atölyesi Bayilerinin aylık büyüme grafiği"
           className="lg:col-span-7"
         >
           <MultiSeriesGrowthChart months={SYSOP_GROWTH_MONTHS} />
         </WidgetCard>
 
         <WidgetCard
-          title="Kurum Dağılımı"
-          subtitle="Abone olan kurum türlerine göre dağılım"
+          title="Kurum & Bayi Dağılımı"
+          subtitle="Abone olan kurum ve koçluk merkezi türlerine göre dağılım"
           className="lg:col-span-5"
         >
           <DonutChart
             segments={SYSOP_INSTITUTION_DONUT}
-            centerValue="312"
-            centerLabel="Kurum"
+            centerValue={String(309 + institutions.length)}
+            centerLabel="Kurum & Bayi"
           />
         </WidgetCard>
       </div>
@@ -81,12 +115,12 @@ export function SysopDashboardView() {
       {/* Bottom 3 Columns: Son Kayıt Olan Kurumlar, Son İşlemler, Sistem Durumu */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <WidgetCard
-          title="Son Kayıt Olan Kurumlar"
-          subtitle="Yeni kurumsal paket abonelikleri"
+          title="Son Kayıt Olan Kurum & Bayiler"
+          subtitle="Yeni kurumsal lisans ve Başarı Atölyesi temsilcilikleri"
           className="lg:col-span-4"
         >
           <div className="space-y-3">
-            {SYSOP_RECENT_INSTITUTIONS.map((inst) => (
+            {institutions.slice(0, 5).map((inst) => (
               <div
                 key={inst.id}
                 className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f6f8f7] border border-slate-200/60"
@@ -108,7 +142,7 @@ export function SysopDashboardView() {
                       {inst.name}
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      {inst.type} • {inst.advisorCount} Öğretmen
+                      {inst.type} • {inst.advisorCount} Koç
                     </p>
                   </div>
                 </div>
@@ -126,12 +160,12 @@ export function SysopDashboardView() {
         </WidgetCard>
 
         <WidgetCard
-          title="Son İşlemler"
-          subtitle="Kurum ve bireysel danışman paket hareketleri"
+          title="Canlı Platform Hareketleri"
+          subtitle="Kurum, koç, öğrenci ve ön muhasebe işlem akışı"
           className="lg:col-span-4"
         >
           <div className="space-y-3">
-            {SYSOP_RECENT_ACTIVITIES.map((act) => (
+            {recentActivities.slice(0, 5).map((act) => (
               <div
                 key={act.id}
                 className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f6f8f7] border border-slate-200/60"
@@ -166,12 +200,32 @@ export function SysopDashboardView() {
         </WidgetCard>
 
         <WidgetCard
-          title="Sistem Durumu"
-          subtitle="Canlı altyapı ve servis sağlığı"
+          title="Altyapı, Zoom, SMS & AI Motoru Durumu"
+          subtitle="Canlı servis sağlığı"
           className="lg:col-span-4"
         >
           <div className="space-y-2.5">
-            {SYSOP_HEALTH_STATUS.map((item) => (
+            {[
+              ...SYSOP_HEALTH_STATUS.slice(0, 3),
+              {
+                id: "hlth-zoom",
+                service: "Zoom API & Canlı Görüşme Köprüsü",
+                status: "Aktif" as const,
+                uptime: "%99.99",
+              },
+              {
+                id: "hlth-ai",
+                service: "Yapay Zekâ Kazanım & Plan Motoru",
+                status: "Aktif" as const,
+                uptime: "%100",
+              },
+              {
+                id: "hlth-sms",
+                service: "Başlıklı SMS & Veli Bildirim Servisi",
+                status: "Aktif" as const,
+                uptime: "%99.97",
+              },
+            ].map((item) => (
               <div
                 key={item.id}
                 className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#f6f8f7] border border-slate-200/60"

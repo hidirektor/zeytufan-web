@@ -31,12 +31,12 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-xs text-emerald-100/65">
               <li>
-                <a href="#urun" className="hover:text-white transition-colors">
+                <a href="#features" className="hover:text-white transition-colors">
                   Özellikler
                 </a>
               </li>
               <li>
-                <a href="#fiyatlandirma" className="hover:text-white transition-colors">
+                <a href="#pricing" className="hover:text-white transition-colors">
                   Fiyatlandırma
                 </a>
               </li>
@@ -46,7 +46,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#cozumler" className="hover:text-white transition-colors">
+                <a href="#solutions" className="hover:text-white transition-colors">
                   Entegrasyonlar
                 </a>
               </li>
@@ -60,7 +60,7 @@ export function Footer() {
             <ul className="space-y-2 text-xs text-emerald-100/65">
               <li>
                 <Link
-                  href="/dashboard?role=student"
+                  href="/dashboard?role=student&section=student-overview"
                   className="hover:text-white transition-colors"
                 >
                   Öğrenciler
@@ -68,7 +68,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/dashboard?role=advisor"
+                  href="/dashboard?role=advisor&section=advisor-overview"
                   className="hover:text-white transition-colors"
                 >
                   Bireysel Danışmanlar
@@ -76,7 +76,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/dashboard?role=institution"
+                  href="/dashboard?role=institution&section=institution-overview"
                   className="hover:text-white transition-colors"
                 >
                   Kurumlar & Okullar
@@ -84,7 +84,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/dashboard?role=sysop"
+                  href="/dashboard?role=sysop&section=sysop-overview"
                   className="hover:text-white transition-colors"
                 >
                   Sistem Yönetimi (Sysop)
@@ -98,10 +98,26 @@ export function Footer() {
               Kaynaklar
             </h4>
             <ul className="space-y-2 text-xs text-emerald-100/65">
-              <li>Blog & Rehberler</li>
-              <li>Yardım Merkezi</li>
-              <li>Sıkça Sorulan Sorular</li>
-              <li>API Dokümantasyonu</li>
+              <li>
+                <a href="#hybrid-model" className="hover:text-white transition-colors">
+                  Hibrit Eğitim Modeli
+                </a>
+              </li>
+              <li>
+                <a href="#dealers" className="hover:text-white transition-colors">
+                  Bayiler & Satış Noktaları
+                </a>
+              </li>
+              <li>
+                <a href="#faq" className="hover:text-white transition-colors">
+                  Sıkça Sorulan Sorular
+                </a>
+              </li>
+              <li>
+                <a href="#testimonials" className="hover:text-white transition-colors">
+                  Kullanıcı Deneyimleri
+                </a>
+              </li>
             </ul>
           </div>
 

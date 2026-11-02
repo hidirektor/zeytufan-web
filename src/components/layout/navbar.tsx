@@ -8,18 +8,24 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
         <BrandLogo size="md" />
 
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-          <a href="#urun" className="hover:text-[#0b2e22] transition-colors">
-            Ürün
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a href="#features" className="hover:text-[#0b2e22] transition-colors">
+            EduMy Sistem
           </a>
-          <a href="#cozumler" className="hover:text-[#0b2e22] transition-colors">
-            Çözümler
+          <a href="#solutions" className="hover:text-[#0b2e22] transition-colors">
+            Çözümlerimiz
           </a>
-          <a href="#fiyatlandirma" className="hover:text-[#0b2e22] transition-colors">
-            Fiyatlandırma
+          <a href="#hybrid-model" className="hover:text-[#0b2e22] transition-colors">
+            Hibrit Model
           </a>
-          <a href="#referanslar" className="hover:text-[#0b2e22] transition-colors">
-            Referanslar
+          <a href="#pricing" className="hover:text-[#0b2e22] transition-colors">
+            Paketler
+          </a>
+          <a href="#dealers" className="hover:text-[#0b2e22] transition-colors">
+            Bayiler & Satış Noktaları
+          </a>
+          <a href="#faq" className="hover:text-[#0b2e22] transition-colors">
+            S.S.S.
           </a>
         </nav>
 

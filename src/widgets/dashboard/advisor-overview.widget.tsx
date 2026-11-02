@@ -8,55 +8,67 @@ import {
   Copy,
   Check,
   Sparkles,
-  ChevronLeft,
-  ChevronRight,
+  Video,
+  FileCheck2,
+  BookOpen,
+  MessageSquare,
+  CalendarRange,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { WidgetCard } from "@/components/ui/widget-card";
-import {
-  ADVISOR_STATS,
-  INITIAL_MEETINGS,
-  INITIAL_STUDENTS,
-  INITIAL_TASKS,
-} from "@/constants";
-import type { StudentRecord, TaskItem } from "@/types";
+import { ADVISOR_STATS } from "@/constants";
+import { useEduMyBackend } from "@/context/edumy-backend.context";
+import type { ExamGroupType, HybridModelType } from "@/types";
 
-export function AdvisorDashboardView() {
-  const [students, setStudents] = useState<StudentRecord[]>(INITIAL_STUDENTS);
-  const [tasks, setTasks] = useState<TaskItem[]>(INITIAL_TASKS);
-  const [workspaceMode, setWorkspaceMode] = useState<"individual" | "institution">(
-    "individual"
-  );
+export function AdvisorDashboardView({
+  onNavigateSection,
+}: {
+  onNavigateSection?: (section: string) => void;
+}) {
+  const {
+    students,
+    tasks,
+    meetings,
+    missingTopics,
+    toggleTask,
+    addStudent,
+  } = useEduMyBackend();
+
+  const [workspaceMode, setWorkspaceMode] = useState<
+    "individual" | "institution"
+  >("individual");
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [showAddStudent, setShowAddStudent] = useState(false);
-  const [newStudentName, setNewStudentName] = useState("");
-  const [newStudentDept, setNewStudentDept] = useState("");
-  const [newStudentGpa, setNewStudentGpa] = useState("3.10");
 
-  const handleToggleTask = (id: string) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
-    );
-  };
+  // Full EduMy Student Registration Form State
+  const [newStudentName, setNewStudentName] = useState("");
+  const [examGroup, setExamGroup] = useState<ExamGroupType>("YKS Sayısal");
+  const [gradeLevel, setGradeLevel] = useState("12. Sınıf");
+  const [targetGoal, setTargetGoal] = useState("ODTÜ Bilgisayar Müh. (İlk 2.000)");
+  const [parentName, setParentName] = useState("");
+  const [parentPhone, setParentPhone] = useState("");
+  const [hybridMode, setHybridMode] = useState<HybridModelType>(
+    "Hibrit (Yüz Yüze + Online)"
+  );
+  const [packagePrice, setPackagePrice] = useState("22800");
 
   const handleAddStudent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStudentName.trim()) return;
-    const created: StudentRecord = {
-      id: `stu-${Date.now()}`,
+    addStudent({
       name: newStudentName.trim(),
-      department: newStudentDept.trim() || "Bireysel Koçluk Öğrencisi",
-      gpa: Number.parseFloat(newStudentGpa) || 3.0,
-      lastMeeting: "Yeni eklendi",
-      status: "İyi",
-      assignedAdvisorName: "Ayşe Demir",
-      email: `${newStudentName.toLowerCase().replace(/\s+/g, ".")}@ogrenci.com`,
-      completedCourses: 12,
-      totalCourses: 24,
-    };
-    setStudents((prev) => [created, ...prev]);
+      examGroup,
+      gradeLevel,
+      targetGoal,
+      parentName: parentName.trim() || "Veli Kaydı",
+      parentPhone: parentPhone.trim() || "0532 455 16 18",
+      hybridMode,
+      packagePrice: Number(packagePrice) || 22800,
+      packageName: "Silver Hibrit Koçluk & Deneme Paketi (240 Gün)",
+    });
     setNewStudentName("");
-    setNewStudentDept("");
+    setParentName("");
+    setParentPhone("");
     setShowAddStudent(false);
   };
 
@@ -65,22 +77,36 @@ export function AdvisorDashboardView() {
     setTimeout(() => setCopiedInvite(false), 2000);
   };
 
+  const dynamicStats = ADVISOR_STATS.map((metric, idx) => {
+    if (idx === 0) return { ...metric, value: String(43 + students.length) };
+    if (idx === 1) return { ...metric, value: String(meetings.length) };
+    if (idx === 2)
+      return {
+        ...metric,
+        value: String(tasks.filter((t) => !t.completed).length),
+      };
+    return {
+      ...metric,
+      value: String(12 + tasks.filter((t) => t.completed).length),
+    };
+  });
+
   return (
     <div className="space-y-6">
       {/* Top Greeting Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#0b2e22] tracking-tight">
-            Hoş geldiniz, Ayşe Demir
+            Hoş geldiniz, Ayşe Demir (Eğitim Koçu)
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Bugün 3 görüşmeniz,{" "}
-            {tasks.filter((t) => !t.completed).length} bekleyen göreviniz var.
+            Bugün {meetings.length} görüşmeniz,{" "}
+            {tasks.filter((t) => !t.completed).length} bekleyen öğrenci ödeviniz ve{" "}
+            {missingTopics.length} yapay zekâ eksik kazanım uyarınız var.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Individual Teacher vs Institution Advisor Mode Switcher */}
           <div className="inline-flex items-center bg-white p-1 rounded-xl border border-slate-200/90 text-xs">
             <button
               type="button"
@@ -91,7 +117,7 @@ export function AdvisorDashboardView() {
                   : "text-slate-600 hover:text-[#0b2e22]"
               }`}
             >
-              Bireysel Danışman Paketi
+              Bireysel Koç Lisansı (Silver/Gold)
             </button>
             <button
               type="button"
@@ -102,36 +128,90 @@ export function AdvisorDashboardView() {
                   : "text-slate-600 hover:text-[#0b2e22]"
               }`}
             >
-              Kurum Öğretmeni Modu
+              Kurum / Bayi Koçu Modu
             </button>
           </div>
 
           <div className="inline-flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 text-xs font-semibold text-[#0b2e22]">
             <Calendar className="w-3.5 h-3.5 text-[#165640]" />
-            <span>15 Eylül 2025, Pazartesi</span>
+            <span>Hibrit Eğitim Sezonu • 240 Gün Lisans</span>
           </div>
         </div>
       </div>
 
-      {/* Individual Teacher Packaging & Student Management Banner */}
+      {/* EduMy Quick Module Strip */}
+      {onNavigateSection && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {[
+            {
+              id: "advisor-planning",
+              label: "Haftalık Plan & AI Ödev",
+              sub: "Kişiye özel 7 gün plan",
+              icon: <CalendarRange className="w-4 h-4 text-[#165640]" />,
+            },
+            {
+              id: "advisor-exams",
+              label: "Deneme & Eksik Konu (AI)",
+              sub: "Kazanım & video çözüm",
+              icon: <FileCheck2 className="w-4 h-4 text-[#165640]" />,
+            },
+            {
+              id: "advisor-tracking",
+              label: "Soru & Kaynak Takibi",
+              sub: "Kitap & konu ilerleme",
+              icon: <BookOpen className="w-4 h-4 text-[#165640]" />,
+            },
+            {
+              id: "advisor-meetings",
+              label: "Akıllı Takvim & Zoom",
+              sub: "Canlı hibrit seanslar",
+              icon: <Video className="w-4 h-4 text-[#165640]" />,
+            },
+            {
+              id: "advisor-reports-sms",
+              label: "Gelişim Karnesi & SMS",
+              sub: "Veli bilgilendirme",
+              icon: <MessageSquare className="w-4 h-4 text-[#165640]" />,
+            },
+          ].map((mod) => (
+            <button
+              key={mod.id}
+              type="button"
+              onClick={() => onNavigateSection(mod.id)}
+              className="p-3 rounded-2xl bg-[#f6f8f7] hover:bg-[#e6f4ee] border border-slate-200/80 text-left flex items-center gap-3 transition-colors cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center shrink-0">
+                {mod.icon}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#0b2e22] truncate">
+                  {mod.label}
+                </p>
+                <p className="text-[10px] text-slate-500 truncate">{mod.sub}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Individual Coach Packaging & Student Registration Banner */}
       <div className="rounded-2xl bg-gradient-to-r from-[#0b2e22] to-[#165640] text-white p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
             <Sparkles className="w-3.5 h-3.5" />
             {workspaceMode === "individual"
-              ? "Aktif Paket: Profesyonel Bireysel Danışman (₺999/ay)"
-              : "Aktif Lisans: Modern Kolej Kurumsal Öğretmen Hesabı"}
+              ? "Aktif Lisans: Gold Eğitim Koçluğu & Deneme Paketi (50 Öğrenciye Kadar • 240 Gün)"
+              : "Aktif Lisans: Başarı Atölyesi Kurumsal Bayi Koç Hesabı"}
           </div>
           <h3 className="text-sm sm:text-base font-bold">
-            {workspaceMode === "individual"
-              ? "Bağımsız öğretmen olarak kendi öğrencilerinizi doğrudan ekleyebilir ve yönetebilirsiniz."
-              : "Kurumunuz tarafından size atanan öğrencileri ve bireysel portföyünüzü tek ekrandan yönetin."}
+            6, 7, 8, 9, 10, 11. Sınıflar, YKS (TYT-AYT-YDT), LGS, DGS ve KPSS öğrencilerinizi kaydedin ve yapay zekâ koçluğunu başlatın.
           </h3>
           <p className="text-xs text-emerald-100/80">
-            Öğrenci Kotası Kullanımı:{" "}
-            <strong className="text-white">{students.length} / 250 Öğrenci</strong> • Davet Kodu:{" "}
+            Öğrenci Kotası:{" "}
+            <strong className="text-white">{students.length} / 50 Öğrenci</strong> •
+            Davet Kodu:{" "}
             <code className="px-1.5 py-0.5 rounded bg-white/10 text-emerald-200 font-mono">
-              ZEY-AYSE-2026
+              EDUMY-AYSE-2026
             </code>
           </p>
         </div>
@@ -161,61 +241,119 @@ export function AdvisorDashboardView() {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0b2e22] hover:bg-emerald-50 text-xs font-bold transition-colors cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            <span>Kendi Öğrencini Ekle</span>
+            <span>Yeni Öğrenci Kaydı Oluştur</span>
           </button>
         </div>
       </div>
 
-      {/* Add Student Inline Modal Form */}
+      {/* Add Student Full EduMy Registration Form */}
       {showAddStudent && (
         <form
           onSubmit={handleAddStudent}
           className="bg-white rounded-2xl border-2 border-[#0b2e22] p-5 space-y-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-[#0b2e22]">
-              Bireysel Danışman Portföyüne Yeni Öğrenci Ekle
-            </h4>
+            <div>
+              <h4 className="text-sm font-bold text-[#0b2e22]">
+                Yeni Öğrenci Kayıt Oluşturma (Sınav Grubu, Veli SMS & Ön Muhasebe Entegreli)
+              </h4>
+              <p className="text-xs text-slate-500">
+                Öğrenci kaydedildiğinde veli iletişim bilgileri ve seçilen koçluk paketi
+                ön muhasebe modülüne otomatik işlenir.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => setShowAddStudent(false)}
-              className="text-xs text-slate-400 hover:text-slate-600"
+              className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               Kapat
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input
               type="text"
               required
               value={newStudentName}
               onChange={(e) => setNewStudentName(e.target.value)}
-              placeholder="Öğrenci Adı Soyadı (Örn: Caner Aydın)"
+              placeholder="Öğrenci Adı Soyadı *"
               className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b2e22]"
             />
+
+            <select
+              value={examGroup}
+              onChange={(e) => setExamGroup(e.target.value as ExamGroupType)}
+              className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0b2e22]"
+            >
+              <option value="YKS Sayısal">Sınav Grubu: YKS Sayısal</option>
+              <option value="YKS Eşit Ağırlık">Sınav Grubu: YKS Eşit Ağırlık</option>
+              <option value="YKS Sözel">Sınav Grubu: YKS Sözel</option>
+              <option value="YDT (Dil)">Sınav Grubu: YDT (Dil)</option>
+              <option value="LGS (8. Sınıf)">Sınav Grubu: LGS (8. Sınıf)</option>
+              <option value="Ara Sınıf (6-7. Sınıf)">Sınav Grubu: 6-7. Sınıf</option>
+              <option value="Lise Ara Sınıf (9-10-11)">Sınav Grubu: 9-10-11. Sınıf</option>
+              <option value="DGS">Sınav Grubu: DGS</option>
+              <option value="KPSS">Sınav Grubu: KPSS</option>
+            </select>
+
             <input
               type="text"
-              value={newStudentDept}
-              onChange={(e) => setNewStudentDept(e.target.value)}
-              placeholder="Bölüm / Sınıf (Örn: YKS Sayısal / Mimarlık)"
-              className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b2e22]"
+              value={gradeLevel}
+              onChange={(e) => setGradeLevel(e.target.value)}
+              placeholder="Sınıf (Örn: 12. Sınıf / Mezun)"
+              className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200"
             />
+
+            <input
+              type="text"
+              value={targetGoal}
+              onChange={(e) => setTargetGoal(e.target.value)}
+              placeholder="Hedef Okul / Bölüm / Sıralama"
+              className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200"
+            />
+
+            <input
+              type="text"
+              value={parentName}
+              onChange={(e) => setParentName(e.target.value)}
+              placeholder="Veli Adı Soyadı (SMS İçin)"
+              className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200"
+            />
+
+            <input
+              type="text"
+              value={parentPhone}
+              onChange={(e) => setParentPhone(e.target.value)}
+              placeholder="Veli Telefonu (0532 ...)"
+              className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200"
+            />
+
+            <select
+              value={hybridMode}
+              onChange={(e) => setHybridMode(e.target.value as HybridModelType)}
+              className="text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white"
+            >
+              <option value="Hibrit (Yüz Yüze + Online)">
+                Model: Hibrit (Yüz Yüze + Online)
+              </option>
+              <option value="Online Koçluk">Model: Tamamen Online Koçluk</option>
+              <option value="Yüz Yüze Ofis">Model: Yüz Yüze Koçluk Ofisi</option>
+            </select>
+
             <div className="flex items-center gap-2">
               <input
                 type="number"
-                step="0.01"
-                min="0"
-                max="4"
-                value={newStudentGpa}
-                onChange={(e) => setNewStudentGpa(e.target.value)}
-                placeholder="GPA (3.10)"
-                className="w-24 text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0b2e22]"
+                value={packagePrice}
+                onChange={(e) => setPackagePrice(e.target.value)}
+                placeholder="Paket Ücreti (₺)"
+                className="w-28 text-xs px-3 py-2.5 rounded-xl border border-slate-200"
               />
               <button
                 type="submit"
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#0b2e22] text-white text-xs font-semibold hover:bg-[#165640] cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#0b2e22] text-white text-xs font-bold hover:bg-[#165640] cursor-pointer"
               >
-                Öğrenciyi Kaydet
+                Kaydet
               </button>
             </div>
           </div>
@@ -224,29 +362,31 @@ export function AdvisorDashboardView() {
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {ADVISOR_STATS.map((metric, idx) =>
-          idx === 0
-            ? { ...metric, value: String(43 + students.length) }
-            : metric
-        ).map((metric) => (
+        {dynamicStats.map((metric) => (
           <StatCard key={metric.id} metric={metric} />
         ))}
       </div>
 
-      {/* Middle Row: Bugünkü Görüşmeler & Bekleyen Görevler */}
+      {/* Middle Row: Bugünkü Hibrit/Zoom Görüşmeler & Bekleyen Ödevler */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <WidgetCard
-          title="Bugünkü Görüşmeler"
-          subtitle="15 Eylül 2025 tarihli danışmanlık randevularınız"
+          title="Bugünkü Hibrit & Zoom Görüşmelerim"
+          subtitle="Online Koçluk, Soru Çözümü ve Yüz Yüze seanslarınız"
           className="lg:col-span-6"
           action={
-            <span className="text-xs font-semibold text-[#165640] cursor-pointer hover:underline">
-              Tümünü Gör
-            </span>
+            onNavigateSection ? (
+              <button
+                type="button"
+                onClick={() => onNavigateSection("advisor-meetings")}
+                className="text-xs font-semibold text-[#165640] cursor-pointer hover:underline"
+              >
+                Zoom & Takvim Modülü →
+              </button>
+            ) : undefined
           }
         >
           <div className="space-y-3">
-            {INITIAL_MEETINGS.slice(0, 3).map((mtg) => (
+            {meetings.slice(0, 4).map((mtg) => (
               <div
                 key={mtg.id}
                 className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#f6f8f7] border border-slate-200/60"
@@ -255,20 +395,6 @@ export function AdvisorDashboardView() {
                   <span className="text-xs font-bold text-[#0b2e22] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80">
                     {mtg.time}
                   </span>
-                  {mtg.studentAvatarUrl ? (
-                    <img
-                      src={mtg.studentAvatarUrl}
-                      alt={mtg.studentName}
-                      className="w-9 h-9 rounded-full object-cover border border-emerald-900/15 shrink-0"
-                    />
-                  ) : (
-                    <div className="w-9 h-9 rounded-full bg-[#0b2e22] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                      {mtg.studentName
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </div>
-                  )}
                   <div>
                     <p className="text-xs font-bold text-[#0b2e22]">
                       {mtg.studentName}
@@ -284,7 +410,7 @@ export function AdvisorDashboardView() {
                       : "bg-sky-50 text-sky-700 border border-sky-200"
                   }`}
                 >
-                  {mtg.type}
+                  {mtg.solutionCategory || mtg.type}
                 </span>
               </div>
             ))}
@@ -292,20 +418,26 @@ export function AdvisorDashboardView() {
         </WidgetCard>
 
         <WidgetCard
-          title="Bekleyen Görevler"
-          subtitle="Öğrencilerinizin teslim ve onay bekleyen adımları"
+          title="Bekleyen Öğrenci Ödevleri & Görevler"
+          subtitle="Haftalık plan kapsamında teslim ve kontrol bekleyen ödevler"
           className="lg:col-span-6"
           action={
-            <span className="text-xs font-semibold text-[#165640] cursor-pointer hover:underline">
-              Tümünü Gör
-            </span>
+            onNavigateSection ? (
+              <button
+                type="button"
+                onClick={() => onNavigateSection("advisor-planning")}
+                className="text-xs font-semibold text-[#165640] cursor-pointer hover:underline"
+              >
+                Haftalık Planlayıcı →
+              </button>
+            ) : undefined
           }
         >
           <div className="space-y-2.5">
             {tasks.map((task) => (
               <div
                 key={task.id}
-                onClick={() => handleToggleTask(task.id)}
+                onClick={() => toggleTask(task.id)}
                 className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f6f8f7] hover:bg-emerald-50/40 border border-slate-200/60 cursor-pointer transition-colors"
               >
                 <div className="flex items-start gap-3">
@@ -346,161 +478,121 @@ export function AdvisorDashboardView() {
         </WidgetCard>
       </div>
 
-      {/* Bottom Row: Öğrencilerim Table & Yaklaşan Randevular */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <WidgetCard
-          title="Öğrencilerim"
-          subtitle="Bireysel ve kurumsal danışmanlık verdiğiniz öğrenci listesi"
-          className="lg:col-span-8"
-          action={
-            <button
-              type="button"
-              onClick={() => setShowAddStudent(true)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#165640] hover:text-[#0b2e22] cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Öğrenci Ekle
-            </button>
-          }
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-semibold text-slate-400 uppercase">
-                  <th className="pb-2.5">İsim & Bölüm</th>
-                  <th className="pb-2.5">Ortalama</th>
-                  <th className="pb-2.5">Son Görüşme</th>
-                  <th className="pb-2.5 text-right">Durum</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {students.map((stu) => (
-                  <tr key={stu.id} className="hover:bg-slate-50/80">
-                    <td className="py-3">
-                      <div className="flex items-center gap-2.5">
-                        {stu.avatarUrl ? (
-                          <img
-                            src={stu.avatarUrl}
-                            alt={stu.name}
-                            className="w-8 h-8 rounded-full object-cover border border-emerald-900/15 shrink-0"
-                          />
-                        ) : (
-                          <div className="w-8 h-8 rounded-full bg-[#e6f4ee] text-[#0b2e22] font-bold text-[11px] flex items-center justify-center shrink-0">
-                            {stu.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-semibold text-[#0b2e22]">
-                            {stu.name}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {stu.department}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3 font-bold text-[#0b2e22]">
-                      {stu.gpa.toFixed(2)}
-                    </td>
-                    <td className="py-3 text-slate-500">{stu.lastMeeting}</td>
-                    <td className="py-3 text-right">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                          stu.status === "İyi"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : stu.status === "Takipte"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-rose-50 text-rose-700"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            stu.status === "İyi"
-                              ? "bg-emerald-600"
-                              : stu.status === "Takipte"
-                                ? "bg-amber-500"
-                                : "bg-rose-600"
-                          }`}
+      {/* Bottom Row: Öğrencilerim Detaylı Koçluk Tablosu */}
+      <WidgetCard
+        title="Koçluk Öğrencilerim (Sınav Grubu, Son Deneme Neti, Haftalık Plan Uyumu & Hibrit Mod)"
+        subtitle="6-12. Sınıf, LGS, YKS, DGS ve KPSS öğrencilerinizin canlı koçluk göstergeleri"
+        action={
+          <button
+            type="button"
+            onClick={() => setShowAddStudent(true)}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#165640] hover:text-[#0b2e22] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Yeni Öğrenci Kaydet
+          </button>
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-100 text-[11px] font-semibold text-slate-400 uppercase">
+                <th className="pb-2.5">Öğrenci & Sınav Grubu</th>
+                <th className="pb-2.5">Son Deneme / Hedef Net</th>
+                <th className="pb-2.5">Haftalık Plan %</th>
+                <th className="pb-2.5">Hibrit Model & Veli</th>
+                <th className="pb-2.5 text-right">Durum</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-xs">
+              {students.map((stu) => (
+                <tr key={stu.id} className="hover:bg-slate-50/80">
+                  <td className="py-3">
+                    <div className="flex items-center gap-2.5">
+                      {stu.avatarUrl ? (
+                        <img
+                          src={stu.avatarUrl}
+                          alt={stu.name}
+                          className="w-8 h-8 rounded-full object-cover border border-emerald-900/15 shrink-0"
                         />
-                        {stu.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </WidgetCard>
-
-        <WidgetCard
-          title="Yaklaşan Randevular"
-          subtitle="Haftalık takvim özeti"
-          className="lg:col-span-4"
-          action={
-            <div className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
-              <ChevronLeft className="w-3.5 h-3.5 cursor-pointer" />
-              <span>Eylül 2025</span>
-              <ChevronRight className="w-3.5 h-3.5 cursor-pointer" />
-            </div>
-          }
-        >
-          <div className="space-y-4">
-            {[
-              {
-                day: "15",
-                weekday: "Pzt",
-                slots: [
-                  { time: "10:00", name: "Zeynep Arslan" },
-                  { time: "11:30", name: "Emre Yıldız" },
-                  { time: "14:00", name: "Elif Demir" },
-                ],
-              },
-              {
-                day: "16",
-                weekday: "Sal",
-                slots: [{ time: "13:00", name: "Kerem Yılmaz" }],
-              },
-              {
-                day: "17",
-                weekday: "Çar",
-                slots: [{ time: "15:00", name: "Duru Çetin" }],
-              },
-            ].map((group) => (
-              <div
-                key={group.day}
-                className="flex items-start gap-3 pb-3 border-b border-slate-100 last:border-none last:pb-0"
-              >
-                <div className="w-11 rounded-xl bg-[#f2f9f6] border border-emerald-900/10 py-1.5 text-center shrink-0">
-                  <div className="text-sm font-bold text-[#0b2e22]">
-                    {group.day}
-                  </div>
-                  <div className="text-[10px] font-medium text-slate-500">
-                    {group.weekday}
-                  </div>
-                </div>
-                <div className="flex-1 space-y-1.5">
-                  {group.slots.map((s) => (
-                    <div
-                      key={`${group.day}-${s.time}`}
-                      className="flex items-center justify-between text-xs bg-[#f6f8f7] px-3 py-1.5 rounded-lg"
-                    >
-                      <span className="font-mono text-[11px] text-slate-500">
-                        {s.time}
-                      </span>
-                      <span className="font-semibold text-[#0b2e22]">
-                        {s.name}
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-[#e6f4ee] text-[#0b2e22] font-bold text-[11px] flex items-center justify-center shrink-0">
+                          {stu.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-semibold text-[#0b2e22]">
+                          {stu.name}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {stu.examGroup || stu.department} •{" "}
+                          {stu.targetGoal || `GPA: ${stu.gpa}`}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3">
+                    <span className="font-bold text-[#0b2e22]">
+                      {stu.lastNet || 88.5} Net
+                    </span>
+                    <span className="text-[11px] text-slate-400 block">
+                      Hedef: {stu.targetNet || 105} Net
+                    </span>
+                  </td>
+                  <td className="py-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#165640] rounded-full"
+                          style={{
+                            width: `${stu.weeklyPlanCompletion || 85}%`,
+                          }}
+                        />
+                      </div>
+                      <span className="font-bold text-[#165640]">
+                        %{stu.weeklyPlanCompletion || 85}
                       </span>
                     </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </WidgetCard>
-      </div>
+                  </td>
+                  <td className="py-3">
+                    <span className="font-medium text-slate-700 block">
+                      {stu.hybridMode || "Hibrit (Yüz Yüze + Online)"}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      Veli: {stu.parentName || "Kayıtlı"} ({stu.parentPhone})
+                    </span>
+                  </td>
+                  <td className="py-3 text-right">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                        stu.status === "İyi"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : stu.status === "Takipte"
+                            ? "bg-amber-50 text-amber-700"
+                            : "bg-rose-50 text-rose-700"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          stu.status === "İyi"
+                            ? "bg-emerald-600"
+                            : stu.status === "Takipte"
+                              ? "bg-amber-500"
+                              : "bg-rose-600"
+                        }`}
+                      />
+                      {stu.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </WidgetCard>
     </div>
   );
 }

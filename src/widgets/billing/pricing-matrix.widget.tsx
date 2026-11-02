@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Building2, UserCheck, GraduationCap, ArrowRight, Sparkles } from "lucide-react";
+import {
+  Check,
+  Building2,
+  UserCheck,
+  GraduationCap,
+  ArrowRight,
+  Sparkles,
+  SlidersHorizontal,
+} from "lucide-react";
 import { SUBSCRIPTION_PACKAGES } from "@/constants";
 import type { PackageTargetType } from "@/types";
 
@@ -17,16 +25,34 @@ export function PackagingMatrixWidget({
   activePackageId,
   onSelectPackage,
 }: PackagingMatrixWidgetProps) {
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [filterTarget, setFilterTarget] = useState<"all" | PackageTargetType>("all");
+  const [billingCycle, setBillingCycle] = useState<"240days" | "monthly">(
+    "240days"
+  );
+  const [filterTarget, setFilterTarget] = useState<"all" | PackageTargetType>(
+    "all"
+  );
+  const [packageFeatureMode, setPackageFeatureMode] = useState<
+    "license-only" | "license-and-exams"
+  >("license-and-exams");
+
+  // Interactive Customizer Drawer State ("Özelleştir ve Satın Al")
+  const [customizingPkgId, setCustomizingPkgId] = useState<string | null>(null);
+  const [extraStudents, setExtraStudents] = useState<number>(0);
+  const [extraExamSets, setExtraExamSets] = useState<number>(10);
+  const [smsAddon, setSmsAddon] = useState<boolean>(true);
+  const [purchaseSuccess, setPurchaseSuccess] = useState<string | null>(null);
 
   const filteredPackages = SUBSCRIPTION_PACKAGES.filter((pkg) =>
     filterTarget === "all" ? true : pkg.target === filterTarget
   );
 
+  const customizingPkg = SUBSCRIPTION_PACKAGES.find(
+    (p) => p.id === customizingPkgId
+  );
+
   return (
     <div className="w-full">
-      {/* Architecture Explainer Banner: Advisor vs Institution */}
+      {/* Architecture Explainer Banner: Koç Lisansı vs Bayilik/Kurum Lisansı */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         <div className="rounded-2xl bg-[#f2f9f6] border border-emerald-900/10 p-5 flex items-start gap-4">
           <div className="w-11 h-11 rounded-xl bg-[#0b2e22] text-white flex items-center justify-center shrink-0">
@@ -34,14 +60,15 @@ export function PackagingMatrixWidget({
           </div>
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#165640]">
-              Bireysel Danışman / Öğretmen Modeli
+              Bireysel Koç Lisansı Modeli (Standart • Silver • Gold)
             </div>
             <h4 className="text-base font-bold text-[#0b2e22] mt-0.5">
-              Öğretmen Bireysel Hizmet Verebilir & Kendi Öğrencilerini Yönetir
+              Koç Lisansı Alın, Öğrencilerinizi Tanımlayın ve Koçluk Planlamasını Başlatın
             </h4>
             <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-              Herhangi bir kuruma bağlı olmadan bağımsız çalışan öğretmen ve eğitim koçları kendi
-              paketini seçer, davet linkiyle öğrencilerini doğrudan ekler ve birebir takip eder.
+              Eğer Bireysel Koç Lisansı satın aldıysanız öğrenci tanımlaması yaparak
+              öğrencilerin sisteme girmesini sağlayabilir; haftalık AI planlama, Zoom,
+              deneme analizi ve ön muhasebeyi hemen kullanabilirsiniz.
             </p>
           </div>
         </div>
@@ -52,47 +79,84 @@ export function PackagingMatrixWidget({
           </div>
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-              Kurumsal Çoklu Yönetim Modeli
+              Kurumsal & Bayilik (Başarı Atölyesi) Lisansı Modeli
             </div>
             <h4 className="text-base font-bold text-white mt-0.5">
-              Kurum Kendi Öğretmenlerini ve Öğrencilerini Ekler & Eşleştirir
+              Tek Merkezden Hem Alt Koçlarınızı Hem Onlara Bağlı Öğrencileri Yönetin
             </h4>
             <p className="text-xs text-emerald-100/80 mt-1 leading-relaxed">
-              Okullar, üniversiteler ve akademiler kendi öğretmen/danışman kadrosunu sisteme ekler,
-              bölüm bazlı öğrencileri danışmanlara atar ve tüm kurumu merkezi olarak izler.
+              Eğer Bayilik / Kurum Lisansı satın aldıysanız hem öğrenci hem de koç
+              tanımlaması yaparak dilediğiniz öğrenci paketlerini oluşturabilir ve tüm
+              şubeyi tek merkezden denetleyebilirsiniz.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Controls Bar: Filter + Monthly/Yearly Switch */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-        <div className="inline-flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200/80">
-          {[
-            { id: "all", label: "Tüm Paketler" },
-            { id: "advisor", label: "Bireysel Danışman (Öğretmen)" },
-            { id: "institution", label: "Kurum & Okul" },
-            { id: "student", label: "Öğrenci" },
-          ].map((tab) => (
+      {/* EduMy Dual Filter Bar: Paket Türü (Bireysel / Kurumsal) + Paket Özelliği (Yazılım Lisansı / Yazılım Lisansı & Deneme Paketi) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-7">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex flex-wrap items-center gap-1 bg-white p-1.5 rounded-xl border border-slate-200/80">
+            <span className="px-2 text-[11px] font-bold text-slate-400 uppercase">
+              Paket Türü:
+            </span>
+            {[
+              { id: "all", label: "Tümü" },
+              { id: "advisor", label: "Bireysel (Koç Lisansı)" },
+              { id: "institution", label: "Kurumsal (Bayi Lisansı)" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() =>
+                  setFilterTarget(tab.id as "all" | PackageTargetType)
+                }
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  filterTarget === tab.id
+                    ? "bg-[#0b2e22] text-white shadow-xs"
+                    : "text-slate-600 hover:text-[#0b2e22]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="inline-flex flex-wrap items-center gap-1 bg-white p-1.5 rounded-xl border border-slate-200/80">
+            <span className="px-2 text-[11px] font-bold text-slate-400 uppercase">
+              Paket Özelliği:
+            </span>
             <button
-              key={tab.id}
               type="button"
-              onClick={() => setFilterTarget(tab.id as "all" | PackageTargetType)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                filterTarget === tab.id
-                  ? "bg-[#0b2e22] text-white shadow-xs"
+              onClick={() => setPackageFeatureMode("license-only")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                packageFeatureMode === "license-only"
+                  ? "bg-[#165640] text-white"
                   : "text-slate-600 hover:text-[#0b2e22]"
               }`}
             >
-              {tab.label}
+              Yazılım Lisansı
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => setPackageFeatureMode("license-and-exams")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                packageFeatureMode === "license-and-exams"
+                  ? "bg-[#165640] text-white"
+                  : "text-slate-600 hover:text-[#0b2e22]"
+              }`}
+            >
+              Yazılım Lisansı & Deneme Paketi
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        <div className="flex items-center gap-3 self-start lg:self-auto">
           <span
             className={`text-xs font-medium ${
-              billingCycle === "monthly" ? "text-[#0b2e22] font-semibold" : "text-slate-500"
+              billingCycle === "monthly"
+                ? "text-[#0b2e22] font-semibold"
+                : "text-slate-500"
             }`}
           >
             Aylık
@@ -100,26 +164,27 @@ export function PackagingMatrixWidget({
           <button
             type="button"
             onClick={() =>
-              setBillingCycle((prev) => (prev === "monthly" ? "yearly" : "monthly"))
+              setBillingCycle((prev) =>
+                prev === "240days" ? "monthly" : "240days"
+              )
             }
             className="w-12 h-6 rounded-full bg-[#0b2e22] p-1 flex items-center transition-all cursor-pointer"
             aria-label="Fatura dönemi değiştir"
           >
             <span
               className={`w-4 h-4 rounded-full bg-white transition-transform ${
-                billingCycle === "yearly" ? "translate-x-6" : "translate-x-0"
+                billingCycle === "240days" ? "translate-x-6" : "translate-x-0"
               }`}
             />
           </button>
           <span
             className={`text-xs font-medium ${
-              billingCycle === "yearly" ? "text-[#0b2e22] font-semibold" : "text-slate-500"
+              billingCycle === "240days"
+                ? "text-[#0b2e22] font-semibold"
+                : "text-slate-500"
             }`}
           >
-            Yıllık
-          </span>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
-            %20 Tasarruf
+            240 Gün (Sezonluk Lisans)
           </span>
         </div>
       </div>
@@ -132,8 +197,12 @@ export function PackagingMatrixWidget({
       >
         {filteredPackages.map((pkg) => {
           const isSelected = activePackageId === pkg.id;
-          const displayPrice =
-            billingCycle === "yearly" ? pkg.yearlyPrice : pkg.monthlyPrice;
+          const baseSeasonPrice = pkg.yearlyPrice || 14640;
+          const adjustedSeasonPrice =
+            packageFeatureMode === "license-only"
+              ? Math.round(baseSeasonPrice * 0.82)
+              : baseSeasonPrice;
+          const adjustedMonthlyPrice = Math.round(adjustedSeasonPrice / 8);
 
           return (
             <div
@@ -153,7 +222,9 @@ export function PackagingMatrixWidget({
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-[#0b2e22]">{pkg.name}</h3>
+                  <h3 className="text-lg font-bold text-[#0b2e22]">
+                    {pkg.name}
+                  </h3>
                   <span className="w-8 h-8 rounded-lg bg-[#f2f9f6] text-[#165640] flex items-center justify-center">
                     {pkg.target === "student" ? (
                       <GraduationCap className="w-4 h-4" />
@@ -170,44 +241,36 @@ export function PackagingMatrixWidget({
                 </p>
 
                 <div className="my-5 pb-5 border-b border-slate-100">
-                  {pkg.priceLabel && pkg.target !== "institution" ? (
-                    <div className="text-3xl font-extrabold text-[#0b2e22] tracking-tight">
-                      {pkg.priceLabel}
-                    </div>
-                  ) : pkg.target === "institution" ? (
-                    <div>
-                      <div className="text-2xl font-extrabold text-[#0b2e22] tracking-tight">
-                        Özel Teklif{" "}
-                        <span className="text-xs font-normal text-slate-500">
-                          / veya ₺{displayPrice?.toLocaleString("tr-TR")}/ay
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-emerald-700 font-medium">
-                        Öğretmen ve öğrenci sayısına göre esnek lisans
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-extrabold text-[#0b2e22] tracking-tight">
-                        ₺{displayPrice}
-                      </span>
-                      <span className="text-xs font-medium text-slate-500">/ ay</span>
-                    </div>
-                  )}
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl sm:text-3xl font-extrabold text-[#0b2e22] tracking-tight">
+                      ₺
+                      {(billingCycle === "240days"
+                        ? adjustedSeasonPrice
+                        : adjustedMonthlyPrice
+                      ).toLocaleString("tr-TR")}
+                    </span>
+                    <span className="text-xs font-medium text-slate-500">
+                      / {billingCycle === "240days" ? "240 Gün" : "Ay"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-emerald-700 font-semibold mt-1">
+                    {packageFeatureMode === "license-and-exams"
+                      ? "Yazılım Lisansı + Kurumsal Deneme Seti Dahil"
+                      : "Sadece EduMy Koçluk Yazılım Lisansı"}
+                  </p>
 
                   {/* Quota pill */}
                   <div className="mt-3 inline-flex flex-wrap items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-medium text-slate-700">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-semibold text-slate-700">
                       Öğrenci:{" "}
                       {pkg.studentLimit === "unlimited"
                         ? "Sınırsız"
-                        : `${pkg.studentLimit} Kişi`}
+                        : `${pkg.studentLimit} Öğrenciye Kadar`}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-[11px] font-medium text-emerald-800">
-                      Danışman:{" "}
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-[11px] font-semibold text-emerald-800">
                       {pkg.advisorLimit === "unlimited"
-                        ? "Çoklu Öğretmen"
-                        : "1 Bireysel Öğretmen"}
+                        ? "Çoklu Koç & Bayi"
+                        : "1 Koçla"}
                     </span>
                   </div>
                 </div>
@@ -227,11 +290,15 @@ export function PackagingMatrixWidget({
                 </ul>
               </div>
 
-              {onSelectPackage ? (
+              <div className="space-y-2">
                 <button
                   type="button"
-                  onClick={() => onSelectPackage(pkg.id)}
-                  className={`w-full py-2.5 px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  onClick={() => {
+                    setCustomizingPkgId(pkg.id);
+                    setPurchaseSuccess(null);
+                    if (onSelectPackage) onSelectPackage(pkg.id);
+                  }}
+                  className={`w-full py-2.5 px-4 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     isSelected
                       ? "bg-emerald-700 text-white"
                       : pkg.highlighted
@@ -239,31 +306,144 @@ export function PackagingMatrixWidget({
                         : "bg-white text-[#0b2e22] border border-[#0b2e22]/30 hover:bg-[#f2f9f6]"
                   }`}
                 >
-                  {isSelected ? "Aktif Paketiniz" : pkg.ctaLabel}
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>{isSelected ? "Aktif Paket (Özelleştir)" : pkg.ctaLabel}</span>
                 </button>
-              ) : (
-                <Link
-                  href={`/register?type=${pkg.target}&pkg=${pkg.id}`}
-                  className={`w-full py-2.5 px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
-                    pkg.highlighted || pkg.target === "student"
-                      ? "bg-[#0b2e22] text-white hover:bg-[#165640]"
-                      : "bg-white text-[#0b2e22] border border-[#0b2e22]/30 hover:bg-[#f2f9f6]"
-                  }`}
-                >
-                  {pkg.ctaLabel}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              )}
+
+                {!onSelectPackage && (
+                  <Link
+                    href={`/register?type=${pkg.target}&pkg=${pkg.id}`}
+                    className="w-full py-2 px-4 rounded-full text-[11px] font-semibold text-slate-500 hover:text-[#0b2e22] inline-flex items-center justify-center gap-1"
+                  >
+                    <span>Hemen Kayıt Ol</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                )}
+              </div>
             </div>
           );
         })}
       </div>
 
+      {/* Interactive Package Customizer Drawer ("Özelleştir ve Satın Al") */}
+      {customizingPkg && (
+        <div className="mt-6 rounded-2xl bg-white border-2 border-[#0b2e22] p-5 sm:p-6 space-y-4 shadow-lg">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#165640]">
+                EDUMY PAKET ÖZELLEŞTİRİCİ
+              </span>
+              <h4 className="text-base font-extrabold text-[#0b2e22]">
+                {customizingPkg.name} — İhtiyacınıza Göre Özelleştirin ve Aktifleştirin
+              </h4>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCustomizingPkgId(null)}
+              className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+            >
+              Kapat ✕
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl bg-[#f6f8f7] border border-slate-200/80 space-y-2">
+              <label className="block text-xs font-bold text-[#0b2e22]">
+                Ekstra Öğrenci Kotası (+{extraStudents} Öğrenci)
+              </label>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={extraStudents}
+                onChange={(e) => setExtraStudents(Number(e.target.value))}
+                className="w-full accent-[#0b2e22]"
+              />
+              <p className="text-[11px] text-slate-500">
+                Standart kotanıza ek her 5 öğrenci için +₺1.500
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#f6f8f7] border border-slate-200/80 space-y-2">
+              <label className="block text-xs font-bold text-[#0b2e22]">
+                EduMy Kurumsal Deneme Seti Adedi ({extraExamSets} Set)
+              </label>
+              <input
+                type="range"
+                min={0}
+                max={50}
+                step={5}
+                value={extraExamSets}
+                onChange={(e) => setExtraExamSets(Number(e.target.value))}
+                className="w-full accent-[#0b2e22]"
+              />
+              <p className="text-[11px] text-slate-500">
+                %100 orijinal video çözümlü deneme paketi
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#f6f8f7] border border-slate-200/80 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#0b2e22]">
+                  10.000 Başlıklı Veli SMS Paketi
+                </span>
+                <input
+                  type="checkbox"
+                  checked={smsAddon}
+                  onChange={(e) => setSmsAddon(e.target.checked)}
+                  className="w-4 h-4 accent-[#0b2e22]"
+                />
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1">
+                Otomatik deneme sonucu, gelişim karnesi ve gecikmiş ödeme SMS
+                bildirimleri için (+₺950).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <div>
+              <p className="text-xs text-slate-500">
+                Hesaplanan Özelleştirilmiş Toplam Tutar (240 Gün Lisans):
+              </p>
+              <p className="text-2xl font-extrabold text-[#0b2e22]">
+                ₺
+                {(
+                  (customizingPkg.yearlyPrice || 14640) +
+                  extraStudents * 300 +
+                  extraExamSets * 250 +
+                  (smsAddon ? 950 : 0)
+                ).toLocaleString("tr-TR")}
+              </p>
+            </div>
+
+            {purchaseSuccess ? (
+              <div className="px-4 py-2.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold">
+                {purchaseSuccess}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onSelectPackage) onSelectPackage(customizingPkg.id);
+                  setPurchaseSuccess(
+                    `${customizingPkg.name} (+${extraStudents} ek öğrenci, ${extraExamSets} deneme seti) hesabınıza tanımlandı!`
+                  );
+                }}
+                className="px-6 py-3 rounded-xl bg-[#0b2e22] hover:bg-[#165640] text-white text-xs font-bold cursor-pointer"
+              >
+                Özelleştirilmiş Lisansı Aktifleştir & Satın Al
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {!compact && (
         <p className="text-center text-xs text-slate-500 mt-5">
-          Tüm bireysel danışman ve kurum paketlerinde 14 gün koşulsuz deneme süresi ve ücretsiz veri
-          aktarımı sunulmaktadır.
+          6, 7, 8, 9, 10, 11. Sınıflar, YKS ve Mezun, DGS, YDT, KPSS gruplarının
+          kullanımına uygundur. Çağrı Merkezi: +90 (850) 308 1618 (08:30 - 22:00).
         </p>
       )}
     </div>

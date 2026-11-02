@@ -3,26 +3,113 @@ import {
   ArrowRight,
   Check,
   Play,
-  Users,
-  Zap,
-  BarChart3,
   ShieldCheck,
   GraduationCap,
   UserCheck,
   Building2,
-  Layers,
   ChevronLeft,
   ChevronRight,
+  Sparkles,
+  Video,
+  Wallet,
+  FileCheck2,
+  BookOpen,
+  MessageSquare,
+  CalendarRange,
+  ShoppingBag,
+  HelpCircle,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { PackagingMatrixWidget } from "@/widgets/billing/pricing-matrix.widget";
-import {
-  ROLE_SOLUTION_CARDS,
-  TESTIMONIALS,
-  UNIVERSITY_PARTNERS,
-} from "@/constants";
+import { EduStoreDealersWidget } from "@/widgets/edumy/edu-store-dealers.widget";
+import { ROLE_SOLUTION_CARDS, TESTIMONIALS } from "@/constants";
+
+const EDUMY_SYSTEM_MODULES = [
+  {
+    title: "Öğrenci Kayıt & Sınav Grubu",
+    desc: "6, 7, 8, 9, 10, 11. Sınıflar, YKS ve Mezun, LGS, DGS, YDT, KPSS öğrenci kaydı ve veli tanımlama.",
+    href: "/dashboard?role=advisor&section=advisor-overview",
+    icon: <UserCheck className="w-5 h-5" />,
+    badge: "Tüm Sınıflar",
+  },
+  {
+    title: "Haftalık Planlama ve Ödev (AI)",
+    desc: "Yapay zekâ desteğiyle öğrencinin eksik konularına göre kişiye özel haftalık çalışma planı ve ödev atama.",
+    href: "/dashboard?role=advisor&section=advisor-planning",
+    icon: <CalendarRange className="w-5 h-5" />,
+    badge: "Yapay Zekâ",
+  },
+  {
+    title: "Deneme Takibi & Sınav Analizi",
+    desc: "%100 orijinal EduMy kurumsal denemeleri, online sınav oluşturma, net/puan hesaplama ve yüzdelik dilim.",
+    href: "/dashboard?role=advisor&section=advisor-exams",
+    icon: <FileCheck2 className="w-5 h-5" />,
+    badge: "500+ Sınav",
+  },
+  {
+    title: "Eksik Konu Analizi & Video Çözüm",
+    desc: "Denemelerden sonra kazanım bazlı eksik konuların otomatik tespiti ve takıldığı soruların video çözümü.",
+    href: "/dashboard?role=student&section=student-exams",
+    icon: <Sparkles className="w-5 h-5" />,
+    badge: "10.000+ Soru",
+  },
+  {
+    title: "Soru, Ders ve Kaynak Takibi",
+    desc: "Günlük çözülen soru sayısı, soru bankası/fasikül bitirme yüzdesi ve müfredat konu takibi.",
+    href: "/dashboard?role=advisor&section=advisor-tracking",
+    icon: <BookOpen className="w-5 h-5" />,
+    badge: "Kaynak Takip",
+  },
+  {
+    title: "Akıllı Takvim & Zoom Entegrasyonu",
+    desc: "Platformdan kopmadan ister yüz yüze ister online koçluk, soru çözümü, özel ders ve canlı seminer.",
+    href: "/dashboard?role=advisor&section=advisor-meetings",
+    icon: <Video className="w-5 h-5" />,
+    badge: "Canlı Zoom",
+  },
+  {
+    title: "Ön Muhasebe, Taksit & Kasa",
+    desc: "Koçluk paketleri tanımlama, öğrenci bazlı ödeme alma, taksitlendirme, borçlandırma ve gecikmiş ödeme hatırlatıcı.",
+    href: "/dashboard?role=institution&section=institution-accounting",
+    icon: <Wallet className="w-5 h-5" />,
+    badge: "Ön Muhasebe",
+  },
+  {
+    title: "Gelişim Raporları & SMS Sistemi",
+    desc: "Haftalar arası performans kıyaslamalı PDF gelişim karnesi ve veli/öğrenci otomatik başlıklı SMS sistemi.",
+    href: "/dashboard?role=advisor&section=advisor-reports-sms",
+    icon: <MessageSquare className="w-5 h-5" />,
+    badge: "Otomatik SMS",
+  },
+  {
+    title: "Edu Mağaza & Bayilik Ağı",
+    desc: "Kurumsal deneme setleri, dijital eğitim paketleri ve Türkiye geneli Başarı Atölyesi bayilik yönetimi.",
+    href: "/dashboard?role=institution&section=institution-store",
+    icon: <ShoppingBag className="w-5 h-5" />,
+    badge: "Edu Mağaza",
+  },
+];
+
+const EDUMY_FAQS = [
+  {
+    q: "Koçluk Yazılım Sistemi Nedir?",
+    a: "Öğrenci, öğretmen, eğitim koçu ve eğitim kurumlarının tek bir sistem üzerinden haftalık plan, deneme takip, soru takip, konu takip, kaynak takibi ve ön muhasebe işlemlerini yapabileceği hibrit eğitim sistemidir.",
+  },
+  {
+    q: "Eğitim ve Koçluk Yazılımını Kimler ve Kaçıncı Sınıflar Kullanabilir?",
+    a: "6, 7, 8, 9, 10, 11. Sınıflar, YKS ve Mezun, LGS, DGS, YDT, KPSS gruplarındaki sınava hazırlık öğrencileri, bireysel eğitim koçları, koçluk merkezleri, özel ve devlet okulları ile özel ders öğretmenleri kullanabilir.",
+  },
+  {
+    q: "Yüz Yüze Koçluklar ve Bayilik Kullanımına Uygun Mu?",
+    a: "Evet! Hibrit eğitim modeli sayesinde hem yüz yüze koçluk ofislerinde hem de Zoom entegrasyonuyla online ortamda kullanılabilir. Bayilik modülü sayesinde kurumunuza alt koçlar tanımlayabilir ve her öğrenciye koç ataması yapabilirsiniz.",
+  },
+  {
+    q: "Öğrenciler Kendi Deneme ve Testlerini Hazırlayabilir Mi?",
+    a: "Evet. Öğrenciler konu kazanımlı ve Kolay / Orta / Zor zorluk seviyesi etiketli 10.000+ orijinal soru havuzundan istediği tarzda soru grubu oluşturabilir ve takıldığı soruların video çözümünü izleyerek konu pekiştirmesi yapabilir.",
+  },
+];
 
 export default function LandingPage() {
   return (
@@ -34,7 +121,6 @@ export default function LandingPage() {
         {/* 1. HERO SECTION                                                   */}
         {/* ================================================================= */}
         <section className="relative overflow-hidden pt-10 pb-20 lg:pt-16 lg:pb-24">
-          {/* Decorative Soft Emerald Blob */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 right-0 w-[540px] h-[540px] rounded-full bg-gradient-to-br from-[#2fa37c]/20 via-[#165640]/15 to-transparent blur-3xl"
@@ -45,53 +131,72 @@ export default function LandingPage() {
               {/* Left Column: Copy & CTAs */}
               <div className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e6f4ee] border border-emerald-900/10 text-[11px] font-bold uppercase tracking-widest text-[#165640]">
-                  <span>Eğitimde Daha Fazla Potansiyel • Daha İyi Yarınlar İçin</span>
+                  <span>
+                    Türkiye’nin Hibrit Modeli İlk Yapay Zekâ Destekli Eğitim Koçluk Yazılımı
+                  </span>
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-[#0b2e22] tracking-tight leading-[1.08]">
-                  Öğrencilerin yarınını birlikte şekillendirelim.
+                <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-extrabold text-[#0b2e22] tracking-tight leading-[1.08]">
+                  İster Yazılım Al, İster Temsilcimiz Ol!
                 </h1>
 
                 <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                  Zeytufan; <strong>öğrenciler</strong>, bağımsız hizmet veren{" "}
-                  <strong>bireysel danışman öğretmenler</strong> ve kendi öğretmen/öğrenci
-                  kadrosunu yöneten <strong>kurumlar</strong> için tasarlanmış modern bir
-                  takip ve danışmanlık platformudur.
+                  Zeytufan EduMy Başarı Atölyesi ile arada bir değil,{" "}
+                  <strong>2&apos;de 1 başarı şansını</strong> yakala! Öğrenciler,{" "}
+                  <strong>bireysel eğitim koçları</strong> ve{" "}
+                  <strong>kurum/bayiler</strong> için yapay zekâ destekli sınav analizi,
+                  haftalık planlama, Zoom ve ön muhasebe tek platformda.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <Link
-                    href="/register"
+                    href="/dashboard"
                     className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0b2e22] hover:bg-[#165640] text-white text-sm font-semibold shadow-sm transition-all"
                   >
-                    <span>Ücretsiz Başla</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>Canlı Koçluk & Analiz Panelini Aç</span>
                   </Link>
 
-                  <Link
-                    href="/dashboard"
+                  <a
+                    href="#pricing"
                     className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white hover:bg-[#e6f4ee]/60 text-[#0b2e22] border border-slate-300 text-sm font-semibold transition-all"
                   >
-                    <Play className="w-3.5 h-3.5 fill-[#0b2e22]" />
-                    <span>Canlı Demo Paneli Keşfet</span>
-                  </Link>
+                    <span>Paketleri İncele (Standart • Silver • Gold)</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
                 </div>
 
-                {/* Quick Role Demo Access Bar */}
+                {/* Quick Role & Module Demo Access Bar */}
                 <div className="pt-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                    Hızlı Demo Girişi (4 Rol İçin Hazır Veri):
+                    Hızlı Canlı Modül Girişi (Simüle Backend & Gerçek Zamanlı Veri):
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     {[
-                      { role: "student", label: "Öğrenci Paneli" },
-                      { role: "advisor", label: "Bireysel Danışman Paneli" },
-                      { role: "institution", label: "Kurum Paneli" },
-                      { role: "sysop", label: "Sysop Paneli" },
+                      {
+                        href: "/dashboard?role=advisor&section=advisor-planning",
+                        label: "Haftalık Plan (AI)",
+                      },
+                      {
+                        href: "/dashboard?role=advisor&section=advisor-exams",
+                        label: "Deneme & Eksik Konu Analizi",
+                      },
+                      {
+                        href: "/dashboard?role=institution&section=institution-accounting",
+                        label: "Ön Muhasebe & Taksit",
+                      },
+                      {
+                        href: "/dashboard?role=advisor&section=advisor-meetings",
+                        label: "Zoom & Akıllı Takvim",
+                      },
+                      {
+                        href: "/dashboard?role=student&section=student-exams",
+                        label: "Öğrenci Test Oluşturucu",
+                      },
                     ].map((item) => (
                       <Link
-                        key={item.role}
-                        href={`/dashboard?role=${item.role}`}
+                        key={item.href}
+                        href={item.href}
                         className="px-3 py-1.5 rounded-lg bg-white border border-emerald-900/15 text-xs font-semibold text-[#0b2e22] hover:bg-[#0b2e22] hover:text-white transition-colors"
                       >
                         {item.label} →
@@ -102,9 +207,9 @@ export default function LandingPage() {
 
                 <div className="flex flex-wrap items-center gap-5 pt-2 text-xs text-slate-600 font-medium">
                   {[
-                    "Kredi kartı gerekmez",
-                    "Hızlı kurulum",
-                    "Bireysel öğretmen ve kurumlara uygun",
+                    "6-12. Sınıf • LGS • YKS • DGS • KPSS",
+                    "%100 Orijinal Soru & Deneme Havuzu",
+                    "Zoom & Başlıklı SMS Entegrasyonu",
                   ].map((item) => (
                     <span key={item} className="inline-flex items-center gap-1.5">
                       <span className="w-4 h-4 rounded-full bg-emerald-100 text-[#165640] flex items-center justify-center">
@@ -119,20 +224,17 @@ export default function LandingPage() {
               {/* Right Column: Interactive Dashboard Mockup Preview */}
               <div className="lg:col-span-6 relative">
                 <div className="relative mx-auto max-w-xl">
-                  {/* Back Emerald Organic Shape */}
                   <div
                     aria-hidden="true"
                     className="absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-[#0b2e22]/85 via-[#1f7a5a]/75 to-[#72cc9b]/55 -rotate-2"
                   />
 
-                  {/* Main Desktop App Window Card */}
                   <div className="relative bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden p-4 sm:p-5">
-                    {/* Top Window Header */}
                     <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
                       <BrandLogo size="sm" href="/dashboard?role=advisor" />
                       <div className="flex items-center gap-2">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#f2f9f6] text-[#165640]">
-                          Danışman & Kurum Çalışma Alanı
+                          Yapay Zekâ Koçluk & Sınav Analiz Sistemi
                         </span>
                         <div className="w-7 h-7 rounded-full bg-[#0b2e22] text-white text-[10px] font-bold flex items-center justify-center">
                           AD
@@ -140,29 +242,30 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    {/* Greeting inside Mockup */}
                     <div className="mb-4">
                       <h3 className="text-base font-bold text-[#0b2e22]">
-                        Merhaba, Ayşe 👋
+                        Merhaba, Eğitim Koçu Ayşe 👋
                       </h3>
                       <p className="text-[11px] text-slate-500">
-                        Bugün 3 görüşmen, 12 bekleyen görevin var.
+                        Türkiye Geneli TYT Deneme #4 değerlendirildi • 3 eksik kazanım
+                        haftalık plana eklendi.
                       </p>
                     </div>
 
-                    {/* Mini KPI Grid */}
                     <div className="grid grid-cols-4 gap-2.5 mb-4">
                       {[
-                        { label: "Öğrencilerim", val: "48", badge: "+%12" },
-                        { label: "Görüşmeler", val: "12", badge: "Bu hafta" },
-                        { label: "Tamamlanan", val: "36", badge: "+%18" },
-                        { label: "Riskli Takip", val: "3", badge: "Acil" },
+                        { label: "Öğrencilerim", val: "48", badge: "YKS & LGS" },
+                        { label: "Plan Uyumu", val: "%92", badge: "+%14 Haftalık" },
+                        { label: "Deneme Ort.", val: "98.5", badge: "TYT Net" },
+                        { label: "Ön Muhasebe", val: "₺54.7K", badge: "Tahsilat" },
                       ].map((k) => (
                         <div
                           key={k.label}
                           className="p-2.5 rounded-xl bg-[#f6f8f7] border border-slate-200/60"
                         >
-                          <p className="text-[10px] text-slate-500 truncate">{k.label}</p>
+                          <p className="text-[10px] text-slate-500 truncate">
+                            {k.label}
+                          </p>
                           <p className="text-base font-extrabold text-[#0b2e22] mt-0.5">
                             {k.val}
                           </p>
@@ -173,27 +276,42 @@ export default function LandingPage() {
                       ))}
                     </div>
 
-                    {/* Two Mini Columns inside Preview */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="p-3 rounded-xl bg-[#f6f8f7] border border-slate-200/60 space-y-2">
                         <div className="flex items-center justify-between text-[11px] font-bold text-[#0b2e22]">
-                          <span>Yaklaşan Görüşmeler</span>
-                          <span className="text-[#165640] text-[10px]">Tümünü Gör</span>
+                          <span>AI Eksik Konu Tespiti</span>
+                          <span className="text-[#165640] text-[10px]">
+                            Otomatik Plan
+                          </span>
                         </div>
                         {[
-                          { name: "Arda Yılmaz", sub: "Kariyer Planı", time: "Bugün 14:00" },
-                          { name: "Zeynep Kaya", sub: "Ders Seçimi", time: "Bugün 15:30" },
-                          { name: "Mert Demir", sub: "Staj Süreci", time: "Yarın 10:00" },
+                          {
+                            name: "MAT.10.2.3 Hız Problemleri",
+                            sub: "Zeynep Arslan • Video Çözüm",
+                            time: "%38 Başarı",
+                          },
+                          {
+                            name: "MAT.12.3.2 Türev Maks-Min",
+                            sub: "Zeynep Arslan • 90 Soru Ödev",
+                            time: "%44 Başarı",
+                          },
+                          {
+                            name: "GEO.10.2.1 Özel Dörtgenler",
+                            sub: "Emre Yıldız • Katlama Soruları",
+                            time: "%32 Başarı",
+                          },
                         ].map((m) => (
                           <div
                             key={m.name}
                             className="flex items-center justify-between bg-white p-2 rounded-lg text-[11px]"
                           >
                             <div>
-                              <p className="font-semibold text-[#0b2e22]">{m.name}</p>
+                              <p className="font-semibold text-[#0b2e22]">
+                                {m.name}
+                              </p>
                               <p className="text-[10px] text-slate-400">{m.sub}</p>
                             </div>
-                            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-semibold">
                               {m.time}
                             </span>
                           </div>
@@ -202,11 +320,13 @@ export default function LandingPage() {
 
                       <div className="p-3 rounded-xl bg-[#f6f8f7] border border-slate-200/60 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-[11px] font-bold text-[#0b2e22]">
-                          <span>Öğrenci İlerleme (Son 6 Ay)</span>
-                          <span className="text-emerald-700 text-[10px]">+%24</span>
+                          <span>Deneme Net Gelişimi</span>
+                          <span className="text-emerald-700 text-[10px]">
+                            +21.5 Net
+                          </span>
                         </div>
                         <div className="h-28 flex items-end justify-between gap-2 pt-4 px-1">
-                          {[38, 52, 46, 68, 82, 95].map((h, i) => (
+                          {[45, 55, 64, 76, 88, 98].map((h, i) => (
                             <div
                               key={i}
                               className="flex-1 bg-[#165640] rounded-t-md"
@@ -215,12 +335,12 @@ export default function LandingPage() {
                           ))}
                         </div>
                         <div className="flex justify-between text-[9px] text-slate-400 pt-1">
-                          <span>Nis</span>
-                          <span>May</span>
-                          <span>Haz</span>
-                          <span>Tem</span>
-                          <span>Ağu</span>
-                          <span>Eyl</span>
+                          <span>Den.1</span>
+                          <span>Den.2</span>
+                          <span>Den.3</span>
+                          <span>Den.4</span>
+                          <span>Den.5</span>
+                          <span>Den.6</span>
                         </div>
                       </div>
                     </div>
@@ -232,84 +352,197 @@ export default function LandingPage() {
         </section>
 
         {/* ================================================================= */}
-        {/* 2. UNIVERSITY PARTNERS STRIP                                      */}
+        {/* 2. EDUMY STATS STRIP (10.000 SORU • 46.800 ÖĞRENCİ • 500+ SINAV)  */}
         {/* ================================================================= */}
-        <section className="py-10 border-y border-emerald-950/6 bg-white/60">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-6 text-center sm:text-left">
-              GÜVENİLEN ÇÖZÜM ORTAĞI • Fark yaratan kurumlar ve bireysel danışmanlar Zeytufan&apos;ı tercih ediyor
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
-              {UNIVERSITY_PARTNERS.map((uni) => (
-                <div
-                  key={uni.name}
-                  className="flex items-center justify-center sm:justify-start gap-2.5 text-slate-500 hover:text-[#0b2e22] transition-colors select-none"
-                >
-                  <img
-                    src={uni.logoUrl}
-                    alt={uni.name}
-                    className="w-8 h-8 rounded-lg object-cover shrink-0"
-                  />
-                  <span className="text-xs font-bold tracking-tight leading-tight">
-                    {uni.name}
-                  </span>
+        <section className="py-8 bg-[#071f17] text-white border-y border-emerald-900">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center divide-y sm:divide-y-0 sm:divide-x divide-emerald-800/60">
+            {[
+              { value: "10.000+", label: "Orijinal Kazanımlı Soru Havuzu" },
+              { value: "46.800+", label: "Aktif Sınava Hazırlık Öğrencisi" },
+              { value: "500+", label: "Kurumsal Türkiye Geneli Deneme Sınavı" },
+              { value: "658+", label: "Uzman Eğitim Koçu & Temsilci" },
+            ].map((st) => (
+              <div key={st.label} className="pt-4 sm:pt-0">
+                <div className="text-2xl sm:text-3xl font-extrabold text-white">
+                  {st.value}
                 </div>
-              ))}
-            </div>
+                <div className="text-xs text-emerald-200/80 mt-1">{st.label}</div>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* ================================================================= */}
-        {/* 3. FOUR CORE PILLARS                                              */}
+        {/* 3. EDUMY SİSTEM: KOÇLUK YAZILIMINDA NELER VAR? (9 CORE MODULES)    */}
         {/* ================================================================= */}
-        <section id="urun" className="py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {[
-                {
-                  icon: <Users className="w-5 h-5" />,
-                  title: "Tüm Süreç Tek Yerde",
-                  desc: "Öğrenci, bireysel danışman öğretmen ve kurum süreçlerini tek platformda yönetin.",
-                },
-                {
-                  icon: <Zap className="w-5 h-5" />,
-                  title: "Zamandan Tasarruf",
-                  desc: "Otomatik randevu, görev şablonları ve bildirimlerle daha verimli danışmanlık.",
-                },
-                {
-                  icon: <BarChart3 className="w-5 h-5" />,
-                  title: "Veriye Dayalı Takip",
-                  desc: "Somut akademik verilerle ilerlemeyi görün, riskli öğrenciler için erken aksiyon alın.",
-                },
-                {
-                  icon: <Layers className="w-5 h-5" />,
-                  title: "Her Ölçekte Uygun",
-                  desc: "İster tek başınıza bireysel öğretmen olun, ister yüzlerce öğretmenli bir kurum.",
-                },
-              ].map((pillar) => (
-                <div
-                  key={pillar.title}
-                  className="bg-white rounded-2xl p-6 border border-emerald-950/8 shadow-[0_2px_12px_-4px_rgba(11,46,34,0.05)] space-y-3"
+        <section id="features" className="py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#165640]">
+                  EDUMY SİSTEM • A&apos;DAN Z&apos;YE TÜM MODÜLLER
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0b2e22] tracking-tight mt-1">
+                  Koçluk yazılımında neler var?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+                  AR-GE birimimiz ve deneyimli eğitmen/koçlarla geliştirdiğimiz
+                  yapay zekâ destekli eğitim koçluk yazılımının tüm modüllerini
+                  canlı olarak deneyimleyin.
+                </p>
+              </div>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#165640] hover:text-[#0b2e22]"
+              >
+                <span>Birleşik Yönetim Merkezini Aç</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {EDUMY_SYSTEM_MODULES.map((mod) => (
+                <Link
+                  key={mod.title}
+                  href={mod.href}
+                  className="group bg-white rounded-2xl p-6 border border-emerald-950/8 hover:border-[#0b2e22] shadow-[0_2px_12px_-4px_rgba(11,46,34,0.05)] flex flex-col justify-between gap-4 transition-all"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#e6f4ee] text-[#0b2e22] flex items-center justify-center">
-                    {pillar.icon}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-[#e6f4ee] text-[#0b2e22] flex items-center justify-center group-hover:bg-[#0b2e22] group-hover:text-white transition-colors">
+                        {mod.icon}
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#f2f9f6] text-[#165640] text-[10px] font-bold">
+                        {mod.badge}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-[#0b2e22]">
+                      {mod.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {mod.desc}
+                    </p>
                   </div>
-                  <h3 className="text-base font-bold text-[#0b2e22]">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {pillar.desc}
-                  </p>
-                </div>
+
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#165640] group-hover:text-[#0b2e22]">
+                    <span>Canlı Modülü İncele</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </Link>
               ))}
             </div>
           </div>
         </section>
 
         {/* ================================================================= */}
-        {/* 4. KİME UYGUN? (ÖĞRENCİLER, BİREYSEL DANIŞMANLAR, KURUMLAR)        */}
+        {/* 4. EDUMY ÇÖZÜMLER & HİBRİT EĞİTİM KONSEPTİ + LİSANS ADIMLARI      */}
         {/* ================================================================= */}
-        <section id="cozumler" className="py-14">
+        <section id="hybrid-model" className="py-14 bg-white/80 border-y border-emerald-950/6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6 space-y-4">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#165640]">
+                  EDUMY KONSEPT • HİBRİT EĞİTİM MODELİ & LİSANS ADIMLARI
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#0b2e22] tracking-tight">
+                  EduMy Nasıl Çalışır? Lisans Tanımlama Adımları!
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Okulda veya koçluk ofisinde verilen yüz yüze eğitimi evde online
+                  eğitimle pekiştirin. Web tabanlı bu yazılımı birkaç tıkla
+                  kurabilirsiniz:
+                </p>
+
+                <div className="space-y-3 pt-1">
+                  {[
+                    "1. Lisans Satın Aldıktan Sonra Yönetici Panelinize Giriş Yapıyorsunuz.",
+                    "2. Eğer Koç Lisansı Satın Aldıysanız: Öğrenci tanımlaması yaparak öğrencilerin sisteme girmesini sağlayabilir ve kolaylıkla koçluk planlamasını gerçekleştirebilirsiniz.",
+                    "3. Eğer Bayilik / Kurum Lisansı Satın Aldıysanız: Hem öğrenci hem de alt koç tanımlaması yaparak dilediğiniz öğrenci paketlerini oluşturabilirsiniz.",
+                    "4. Tek Merkezden Yönetim: Hem koçlarınızı hem de onlara bağlı öğrencileri, deneme analizlerini ve ön muhasebeyi tek merkezden yönetebilirsiniz.",
+                  ].map((step) => (
+                    <div
+                      key={step}
+                      className="p-3.5 rounded-xl bg-[#f6f8f7] border border-slate-200/80 flex items-start gap-3 text-xs text-slate-700"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-[#165640] shrink-0 mt-0.5" />
+                      <span>{step}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Online Çözümlerimiz + Muhasebesel Çözümlerimiz Matrix */}
+              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="rounded-2xl bg-[#0b2e22] text-white p-6 space-y-4">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    ONLINE ÇÖZÜMLERİMİZ
+                  </span>
+                  <h3 className="text-lg font-extrabold">
+                    Hibrit & Uzaktan Canlı Eğitim
+                  </h3>
+                  <ul className="space-y-2.5 text-xs text-emerald-100/90">
+                    {[
+                      "Online Koçluk (Zoom Entegrasyonu)",
+                      "Online Soru Çözümü & Video Çözümler",
+                      "Online Kurumsal Deneme Sınavları",
+                      "Online Birebir Özel Ders",
+                      "Online Veli & Öğrenci Seminerleri",
+                      "Kazanım & Zorluk Etiketli Test Oluşturucu",
+                    ].map((it) => (
+                      <li key={it} className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>{it}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/dashboard?role=advisor&section=advisor-meetings"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-white pt-1"
+                  >
+                    <span>Online Çözümleri Canlı Gör</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+
+                <div className="rounded-2xl bg-[#f2f9f6] border border-emerald-900/15 p-6 space-y-4">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#165640]">
+                    MUHASEBESEL ÇÖZÜMLERİMİZ
+                  </span>
+                  <h3 className="text-lg font-extrabold text-[#0b2e22]">
+                    Tam Entegre Ön Muhasebe
+                  </h3>
+                  <ul className="space-y-2.5 text-xs text-slate-700">
+                    {[
+                      "Koçluk Paketleri Tanımlama",
+                      "Öğrenci Bazlı Ödeme Alma (Tahsilat)",
+                      "Esnek Taksitlendirme & Vade Takibi",
+                      "Öğrenci Borçlandırma İşlemleri",
+                      "Gecikmiş Ödeme Hatırlatıcı (Otomatik SMS)",
+                      "Alacaklılar, Toplam Kasa & Ödeme Türü",
+                    ].map((it) => (
+                      <li key={it} className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-[#165640] shrink-0" />
+                        <span>{it}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/dashboard?role=institution&section=institution-accounting"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0b2e22] hover:text-[#165640] pt-1"
+                  >
+                    <span>Ön Muhasebe Modülünü Aç</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* 5. KİME UYGUN? (ÖĞRENCİLER, BİREYSEL KOÇLAR, KURUM & BAYİLER)     */}
+        {/* ================================================================= */}
+        <section id="solutions" className="py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
@@ -317,7 +550,7 @@ export default function LandingPage() {
                   KİME UYGUN?
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0b2e22] tracking-tight mt-1">
-                  Her yapı için doğru çözüm.
+                  Öğrenci, Eğitim Koçu ve Kurumlar İçin Tek Platform.
                 </h2>
               </div>
               <Link
@@ -356,7 +589,9 @@ export default function LandingPage() {
                           )}
                         </span>
                       </div>
-                      <h3 className="relative z-10 text-xl font-bold">{card.title}</h3>
+                      <h3 className="relative z-10 text-xl font-bold">
+                        {card.title}
+                      </h3>
                     </div>
 
                     <ul className="p-6 space-y-3">
@@ -390,250 +625,23 @@ export default function LandingPage() {
         </section>
 
         {/* ================================================================= */}
-        {/* 5. DUAL SHOWCASE SPLIT CARDS + STATS BANNER                       */}
+        {/* 6. PAKETLER (STANDART • SILVER • GOLD • KURUMSAL BAYİ)            */}
         {/* ================================================================= */}
-        <section className="py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden border border-emerald-950/10 shadow-lg">
-              {/* Left Dark Emerald Card */}
-              <div className="bg-[#0b2e22] text-white p-8 sm:p-12 flex flex-col justify-between gap-8">
-                <div className="space-y-4">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
-                    ÖĞRENCİLER İÇİN
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-                    Hedeflerine daha emin adımlarla.
-                  </h3>
-                  <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
-                    Akademik, kariyer ve kişisel gelişim yolculuğunda danışman öğretmenin her
-                    zaman yanında.
-                  </p>
-                  <ul className="space-y-2.5 pt-2 text-xs text-emerald-100/90">
-                    {[
-                      "Görüşme talepleri ve online toplantı odası",
-                      "Görev ve ödev takibi",
-                      "Kişisel gelişim ve ders planı",
-                      "Tüm belgelerin tek yerde",
-                    ].map((li) => (
-                      <li key={li} className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span>{li}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <Link
-                    href="/register?type=student"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0b2e22] text-xs font-bold hover:bg-emerald-50 transition-colors"
-                  >
-                    <span>Öğrenci Olarak Katıl</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Light Card */}
-              <div className="bg-white p-8 sm:p-12 flex flex-col justify-between gap-8">
-                <div className="space-y-4">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#165640]">
-                    BİREYSEL DANIŞMANLAR VE KURUMLAR İÇİN
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0b2e22] leading-tight">
-                    Daha fazla etki, daha fazla başarı.
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    İster kendi öğrencilerine özel danışmanlık veren bir öğretmen olun, ister
-                    tüm öğretmen ve öğrencilerini yöneten bir eğitim kurumu.
-                  </p>
-                  <ul className="space-y-2.5 pt-2 text-xs text-slate-700">
-                    {[
-                      "Bireysel öğretmen portföyü veya çoklu öğretmen yönetimi",
-                      "Görüşme ve randevu planlama otomasyonu",
-                      "Veriye dayalı raporlama ve GPA analizi",
-                      "Kurumsal bölüm/sınıf ve danışman atama çözümleri",
-                    ].map((li) => (
-                      <li key={li} className="flex items-center gap-2.5">
-                        <Check className="w-4 h-4 text-[#165640] shrink-0" />
-                        <span>{li}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/register?type=advisor"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b2e22] text-white text-xs font-bold hover:bg-[#165640] transition-colors"
-                  >
-                    <span>Danışman / Kurum Kaydı</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <Link
-                    href="/dashboard?role=institution"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-300 text-[#0b2e22] text-xs font-semibold hover:bg-slate-50"
-                  >
-                    <span>Kurum Demosunu Gör</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* Stats Strip */}
-            <div className="mt-6 rounded-2xl bg-[#071f17] text-white py-8 px-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center divide-y sm:divide-y-0 sm:divide-x divide-emerald-900/60">
-              {[
-                { value: "50.000+", label: "Aktif Öğrenci" },
-                { value: "2.500+", label: "Bireysel & Kurum Danışmanı" },
-                { value: "300+", label: "Eğitim Kurumu & Üniversite" },
-                { value: "%98", label: "Memnuniyet Oranı" },
-              ].map((st) => (
-                <div key={st.label} className="pt-4 sm:pt-0">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-white">
-                    {st.value}
-                  </div>
-                  <div className="text-xs text-emerald-200/75 mt-1">{st.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================= */}
-        {/* 6. FEATURE DEEP DIVE: GELİŞİMİ SOMUTLAŞTIRIN                      */}
-        {/* ================================================================= */}
-        <section className="py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              {/* Left Tilted Student Profile Card */}
-              <div className="lg:col-span-6">
-                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xl p-6 space-y-5">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src="/demo-data/images/avatars/zeynep-arslan.svg"
-                        alt="Zeynep Arslan"
-                        className="w-11 h-11 rounded-full object-cover border border-emerald-900/15"
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-[#0b2e22]">
-                            Zeynep Arslan
-                          </h4>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">
-                            Aktif Öğrenci
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-500">
-                          Bilgisayar Mühendisliği • Danışman: Ayşe Demir
-                        </p>
-                      </div>
-                    </div>
-                    <ShieldCheck className="w-5 h-5 text-[#165640]" />
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-3">
-                    {[
-                      { label: "GNO", val: "3.42", sub: "+0.18" },
-                      { label: "Tamamlanan Ders", val: "24", sub: "%80" },
-                      { label: "Görüşme", val: "8", sub: "Bu dönem" },
-                      { label: "Görev", val: "5", sub: "Tamamlandı" },
-                    ].map((item) => (
-                      <div
-                        key={item.label}
-                        className="p-3 rounded-xl bg-[#f6f8f7] border border-slate-200/60"
-                      >
-                        <span className="text-[10px] text-slate-500 block">
-                          {item.label}
-                        </span>
-                        <span className="text-lg font-extrabold text-[#0b2e22]">
-                          {item.val}
-                        </span>
-                        <span className="text-[10px] text-emerald-700 font-semibold block">
-                          {item.sub}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-[#f2f9f6] border border-emerald-900/10 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-bold text-[#0b2e22]">
-                        Erken Uyarı & Gelişim Sinyali
-                      </p>
-                      <p className="text-[11px] text-slate-600">
-                        Öğrencinin son 3 dönemlik ortalaması istikrarlı yükselişte.
-                      </p>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-[#0b2e22] text-white text-[11px] font-semibold">
-                      Raporu İndir
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Feature Copy */}
-              <div className="lg:col-span-6 space-y-5">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[#165640]">
-                  VERİDEN DAHA FAZLASI
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0b2e22] tracking-tight">
-                  Gelişimi somutlaştırın.
-                </h2>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Öğrencilerin akademik ve kişisel gelişimini veri odaklı takip edin. Daha iyi
-                  kararlar, daha güçlü sonuçlar.
-                </p>
-
-                <ul className="space-y-3 pt-1">
-                  {[
-                    "Detaylı 360° öğrenci profili ve ders geçmişi",
-                    "Dönemlik ilerleme ve GPA grafikleri",
-                    "Bireysel danışman ve kurumlara özel özelleştirilebilir raporlar",
-                    "Akademik düşüş yaşayan öğrenciler için erken uyarı sistemi",
-                  ].map((f) => (
-                    <li
-                      key={f}
-                      className="flex items-center gap-3 text-xs sm:text-sm font-medium text-[#0b2e22]"
-                    >
-                      <span className="w-5 h-5 rounded-full bg-emerald-100 text-[#165640] flex items-center justify-center shrink-0">
-                        <Check className="w-3 h-3 stroke-[2.5]" />
-                      </span>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="pt-2">
-                  <Link
-                    href="/dashboard?role=student"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#0b2e22] hover:bg-[#165640] text-white text-xs font-bold transition-colors"
-                  >
-                    <span>Tüm Özellikleri Gör</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================= */}
-        {/* 7. FİYATLANDIRMA (DANIŞMAN & KURUM TABANLI PAKETLENDİRME)         */}
-        {/* ================================================================= */}
-        <section id="fiyatlandirma" className="py-16 bg-white/70 border-y border-emerald-950/6">
+        <section
+          id="pricing"
+          className="py-16 bg-white/70 border-y border-emerald-950/6"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-8">
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#165640]">
-                FİYATLANDIRMA • DANIŞMAN VE KURUM TABANLI PAKETLER
+                PAKETLER • BİREYSEL KOÇ VE KURUMSAL BAYİ LİSANSLARI
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0b2e22] tracking-tight mt-1">
-                Size en uygun paketi seçin.
+                Paket Türü ve Paket Özelliği Seçerek EduMy Oluşturun.
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-2">
-                Bir öğretmen bireysel olarak paket alıp kendi öğrencilerini yönetebilir; bir
-                kurum ise kurumsal paketle kendi öğretmenlerini ve öğrencilerini sisteme
-                ekleyebilir.
+                Standart (10 Öğrenci), Silver (30 Öğrenci), Gold (50 Öğrenci) veya
+                Kurumsal Bayi Lisansı seçeneklerini ihtiyacınıza göre özelleştirin.
               </p>
             </div>
 
@@ -642,9 +650,60 @@ export default function LandingPage() {
         </section>
 
         {/* ================================================================= */}
-        {/* 8. TESTIMONIALS                                                   */}
+        {/* 7. BAŞARI ATÖLYESİ BAYİLİK & 81 İL SATIŞ NOKTALARI + EDU MAĞAZA    */}
         {/* ================================================================= */}
-        <section id="referanslar" className="py-16">
+        <section id="dealers" className="py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#165640]">
+                BAŞARI ATÖLYESİ TEMSİLCİLİĞİ • SATIŞ NOKTALARI & EDU MAĞAZA
+              </span>
+              <h2 className="text-3xl font-extrabold text-[#0b2e22] tracking-tight mt-1">
+                EduMy Başarı Atölyesi Temsilcisi Olun veya Dijital Mağazayı Keşfedin
+              </h2>
+            </div>
+
+            <EduStoreDealersWidget defaultTab="dealers" />
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* 8. SIKÇA SORULAN SORULAR (EDUMY S.S.S.)                           */}
+        {/* ================================================================= */}
+        <section id="faq" className="py-14 bg-white/70 border-t border-emerald-950/6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#165640]">
+                SIKÇA SORULAN SORULAR
+              </span>
+              <h2 className="text-3xl font-extrabold text-[#0b2e22] tracking-tight mt-1">
+                EduMy Koçluk Yazılımı Hakkında Merak Edilenler
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {EDUMY_FAQS.map((faq) => (
+                <div
+                  key={faq.q}
+                  className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2"
+                >
+                  <h3 className="text-sm font-bold text-[#0b2e22] flex items-center gap-2">
+                    <HelpCircle className="w-4 h-4 text-[#165640] shrink-0" />
+                    <span>{faq.q}</span>
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {faq.a}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* 9. TESTIMONIALS & UNIVERSITY PARTNERS                             */}
+        {/* ================================================================= */}
+        <section id="testimonials" className="py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex items-end justify-between gap-4">
               <div>
@@ -689,44 +748,6 @@ export default function LandingPage() {
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================= */}
-        {/* 9. BOTTOM CTA BANNER                                              */}
-        {/* ================================================================= */}
-        <section className="pb-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-3xl bg-gradient-to-r from-[#071f17] via-[#0b2e22] to-[#165640] text-white p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-              <div className="space-y-2.5 max-w-xl">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
-                  DAHA İYİ YARINLAR İÇİN
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Zeytufan ile tanışın, farkı hemen hissedin.
-                </h2>
-                <p className="text-xs sm:text-sm text-emerald-100/80">
-                  Bugün ücretsiz başlayın, bireysel veya kurumsal danışmanlıkta yeni bir
-                  döneme adım atın.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0b2e22] text-xs sm:text-sm font-bold hover:bg-emerald-50 transition-colors"
-                >
-                  <span>Ücretsiz Başla</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold transition-colors"
-                >
-                  <span>4 Rol İçin Demo Dashboard</span>
-                </Link>
-              </div>
             </div>
           </div>
         </section>

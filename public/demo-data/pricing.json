@@ -1,79 +1,86 @@
 [
   {
-    "id": "pkg-student-free",
-    "name": "Öğrenci",
-    "target": "student",
-    "description": "Kendi gelişimini takip etmek ve danışmanıyla çalışmak isteyen öğrenciler için.",
-    "monthlyPrice": 0,
-    "yearlyPrice": 0,
-    "priceLabel": "Ücretsiz",
-    "studentLimit": 1,
+    "id": "pkg-edumy-standard",
+    "name": "Standart Paket",
+    "target": "advisor",
+    "description": "10 Öğrenciye Kadar 1 Koçla Bireysel Eğitim Koçluğu & Analiz Lisansı.",
+    "monthlyPrice": 1830,
+    "yearlyPrice": 14640,
+    "priceLabel": "14.640 ₺ / 240 Gün",
+    "studentLimit": 10,
     "advisorLimit": 1,
     "features": [
-      "Kişisel akademik ve kariyer profili",
-      "Bireysel danışman veya kurum koduyla bağlanma",
-      "Görüşme talepleri ve randevu takibi",
-      "Görev ve ödev kontrol listesi",
-      "Temel dönem ve GPA raporları"
+      "10 Öğrenciye Kadar • 1 Koçla",
+      "Koçluk Sistemleri & Haftalık AI Planlama",
+      "Zoom Entegrasyonu (Online Görüşme)",
+      "Ön Muhasebe Modülü (Taksit & Kasa)",
+      "Deneme Analiz & Kazanım Eksik Tespiti",
+      "Edu Mağaza & Deneme Seti Erişimi"
     ],
-    "ctaLabel": "Hemen Başla"
+    "ctaLabel": "Özelleştir ve Satın Al"
   },
   {
-    "id": "pkg-advisor-starter",
-    "name": "Bireysel Danışman",
+    "id": "pkg-edumy-silver",
+    "name": "Silver Paket",
     "target": "advisor",
-    "description": "Kendi öğrencilerine bağımsız danışmanlık/koçluk veren öğretmenler için.",
-    "monthlyPrice": 499,
-    "yearlyPrice": 399,
+    "badge": "En Çok Tercih Edilen",
+    "highlighted": true,
+    "description": "30 Öğrenciye Kadar 1 Koçla Profesyonel Hibrit Eğitim Koçluğu Paketi.",
+    "monthlyPrice": 2850,
+    "yearlyPrice": 22800,
+    "priceLabel": "22.800 ₺ / 240 Gün",
+    "studentLimit": 30,
+    "advisorLimit": 1,
+    "features": [
+      "30 Öğrenciye Kadar • 1 Koçla",
+      "Koçluk Sistemleri & Haftalık AI Planlama",
+      "Zoom Entegrasyonu (Canlı Koçluk & Ders)",
+      "Ön Muhasebe Modülü & Otomatik SMS Hatırlatıcı",
+      "Deneme Analiz & 10.000+ Soru Havuzu",
+      "Edu Mağaza & Orijinal Deneme Seti"
+    ],
+    "ctaLabel": "Özelleştir ve Satın Al"
+  },
+  {
+    "id": "pkg-edumy-gold",
+    "name": "Gold Paket",
+    "target": "advisor",
+    "badge": "Tam Kapasite Koç",
+    "description": "50 Öğrenciye Kadar 1 Koçla Tam Kapsamlı Koçluk & Deneme Seti Paketi.",
+    "monthlyPrice": 3450,
+    "yearlyPrice": 27600,
+    "priceLabel": "27.600 ₺ / 240 Gün",
     "studentLimit": 50,
     "advisorLimit": 1,
     "features": [
-      "50 öğrenciye kadar bireysel portföy yönetimi",
-      "Öğrenci davet linki ile doğrudan öğrenci ekleme",
-      "Görüşme, ödev ve görev yönetimi",
-      "Takvim ve online görüşme entegrasyonu",
-      "Bireysel gelişim ve veli/öğrenci raporları"
+      "50 Öğrenciye Kadar • 1 Koçla",
+      "Koçluk Sistemleri & Yapay Zekâ Çalışma Planı",
+      "Zoom Entegrasyonu & Hibrit Eğitim Takibi",
+      "Ön Muhasebe Modülü (Tahsilat, Borç, Kasa)",
+      "Deneme Analiz & Video Çözümlü Soru Havuzu",
+      "Edu Mağaza & Kurumsal Deneme Seti Dahil"
     ],
-    "ctaLabel": "14 Gün Ücretsiz Dene"
-  },
-  {
-    "id": "pkg-advisor-pro",
-    "name": "Profesyonel Danışman",
-    "target": "advisor",
-    "badge": "En Popüler",
-    "highlighted": true,
-    "description": "Daha fazla öğrenciye bireysel hizmet veren kıdemli öğretmen ve koçlar için.",
-    "monthlyPrice": 999,
-    "yearlyPrice": 799,
-    "studentLimit": 250,
-    "advisorLimit": 1,
-    "features": [
-      "250 öğrenciye kadar bağımsız öğrenci yönetimi",
-      "Gelişmiş akademik analiz ve erken risk uyarısı",
-      "Otomatik görev, hatırlatıcı ve şablonlar",
-      "Özel markalı öğrenci/veli PDF karneleri",
-      "Öncelikli 7/24 danışman desteği"
-    ],
-    "ctaLabel": "14 Gün Ücretsiz Dene"
+    "ctaLabel": "Özelleştir ve Satın Al"
   },
   {
     "id": "pkg-institution-enterprise",
-    "name": "Kurum & Okul Paketi",
+    "name": "Kurumsal & Bayi Lisansı",
     "target": "institution",
-    "badge": "Çoklu Öğretmen & Öğrenci",
-    "description": "Kendi öğretmenlerini ve öğrencilerini tek çatı altında yöneten kurumlar için.",
+    "badge": "Çoklu Koç & Başarı Atölyesi",
+    "description": "Alt koçlar tanımlayarak kendi öğrenci paketlerini oluşturan kurumlar ve bayiler için.",
     "monthlyPrice": 4990,
-    "yearlyPrice": 3990,
-    "priceLabel": "Özel Teklif",
+    "yearlyPrice": 44900,
+    "priceLabel": "Kurumsal Teklif",
     "studentLimit": "unlimited",
     "advisorLimit": "unlimited",
     "features": [
-      "Sınırsız öğrenci ve çoklu öğretmen/danışman ekleme",
-      "Bölüm, sınıf ve zümre bazlı hiyerarşik yapı",
-      "Öğrencileri kurum öğretmenlerine atama/transfer",
-      "Toplu öğrenci/öğretmen (Excel/CSV & SSO) aktarımı",
-      "Kurum geneli danışman performans analitiği ve SLA"
+      "Çoklu Koç Tanımlama & Öğrenci-Koç Eşleştirme",
+      "Kuruma Özel Öğrenci Koçluk Paketleri Oluşturma",
+      "Merkezi Ön Muhasebe, Taksit & Şube Kasa Yönetimi",
+      "%100 Orijinal EduMy Türkiye Geneli Deneme Sınavları",
+      "Başarı Atölyesi Temsilcilik & FiKoç Ağ Desteği",
+      "Kurumsal Başlıklı Veli/Öğrenci SMS Sistemi"
     ],
-    "ctaLabel": "Kurumsal Teklif Al"
+    "ctaLabel": "Bayilik & Kurum Lisansı Al"
   }
 ]
