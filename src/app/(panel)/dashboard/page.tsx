@@ -6,10 +6,15 @@ import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { AccountHomeView } from "@/widgets/dashboard/account-home.widget";
 import {
   AccountSettingsSupportView,
+  AdvisorStudentsPortfolioView,
   DomainsWorkspacesView,
+  InstitutionAdvisorsRosterView,
+  InstitutionDepartmentsReportView,
+  InstitutionStudentsAssignmentView,
   ObservabilityAnalyticsView,
   RecentsAuditView,
   SysopInfrastructureHealthView,
+  SysopInstitutionsLicenseView,
 } from "@/widgets/dashboard/hub-subpages.widget";
 import { StudentDashboardView } from "@/widgets/dashboard/student-overview.widget";
 import { AdvisorDashboardView } from "@/widgets/dashboard/advisor-overview.widget";
@@ -44,9 +49,57 @@ function DashboardContent() {
       ? ["sysop", "institution", "advisor", "student"]
       : ["sysop", "institution", "advisor", "student"];
 
+  const urlKey = `${roleParam || ""}:${sectionParam || ""}`;
+
+  const [overrideState, setOverrideState] = useState<{
+    urlKey: string;
+    section: string;
+  } | null>(null);
+  const [selectedPackageId, setSelectedPackageId] =
+    useState<string>("pkg-edumy-silver");
+
+  const defaultSectionFromUrl = sectionParam
+    ? sectionParam
+    : roleParam === "advisor"
+      ? "advisor-overview"
+      : roleParam === "institution"
+        ? "institution-overview"
+        : roleParam === "sysop"
+          ? "sysop-overview"
+          : roleParam === "student"
+            ? "student-overview"
+            : "account-home";
+
+  const activeSection =
+    overrideState && overrideState.urlKey === urlKey
+      ? overrideState.section
+      : defaultSectionFromUrl;
+
+  const isAdvisorSection = activeSection.startsWith("advisor-");
+  const isInstitutionSection = activeSection.startsWith("institution-");
+  const isSysopSection = activeSection.startsWith("sysop-");
+  const isStudentSection = activeSection.startsWith("student-");
+
+  const activeRoleView: UserRole | "hub" = isSysopSection
+    ? "sysop"
+    : isInstitutionSection
+      ? "institution"
+      : isAdvisorSection
+        ? "advisor"
+        : isStudentSection
+          ? "student"
+          : roleParam && ROLE_PROFILES[roleParam]
+            ? roleParam
+            : "hub";
+
+  const effectiveRoleForProfile: UserRole | null =
+    activeRoleView !== "hub" ? activeRoleView : roleParam;
+
   const baseAccount = MULTI_ROLE_ACCOUNTS["sysop-institution-advisor"];
   const profileFromRole =
-    roleParam && ROLE_PROFILES[roleParam] ? ROLE_PROFILES[roleParam] : null;
+    effectiveRoleForProfile && ROLE_PROFILES[effectiveRoleForProfile]
+      ? ROLE_PROFILES[effectiveRoleForProfile]
+      : null;
 
   const currentAccount: MultiRoleAccount = profileFromRole
     ? {
@@ -55,6 +108,10 @@ function DashboardContent() {
         email: profileFromRole.email,
         avatarUrl: profileFromRole.avatarUrl,
         avatarInitials: profileFromRole.avatarInitials,
+        primaryOrganization:
+          profileFromRole.organizationName || baseAccount.primaryOrganization,
+        packageSummary:
+          profileFromRole.packageName || baseAccount.packageSummary,
         roles: activeRoles,
       }
     : {
@@ -62,26 +119,8 @@ function DashboardContent() {
         roles: activeRoles,
       };
 
-  const [manualSection, setManualSection] = useState<string | null>(null);
-  const [selectedPackageId, setSelectedPackageId] =
-    useState<string>("pkg-edumy-silver");
-
-  const activeSection =
-    manualSection ??
-    (sectionParam
-      ? sectionParam
-      : roleParam === "advisor"
-        ? "advisor-overview"
-        : roleParam === "institution"
-          ? "institution-overview"
-          : roleParam === "sysop"
-            ? "sysop-overview"
-            : roleParam === "student"
-              ? "student-overview"
-              : "account-home");
-
   const handleSectionChange = (nextSection: string) => {
-    setManualSection(nextSection);
+    setOverrideState({ urlKey, section: nextSection });
     if (nextSection.startsWith("advisor-")) {
       router.replace(`/dashboard?role=advisor&section=${nextSection}`, {
         scroll: false,
@@ -99,30 +138,18 @@ function DashboardContent() {
         scroll: false,
       });
     } else {
-      router.replace(`/dashboard?section=${nextSection}`, {
+      const roleQuery =
+        activeRoleView !== "hub" ? `role=${activeRoleView}&` : "";
+      router.replace(`/dashboard?${roleQuery}section=${nextSection}`, {
         scroll: false,
       });
     }
   };
 
-  const isAdvisorSection = activeSection.startsWith("advisor-");
-  const isInstitutionSection = activeSection.startsWith("institution-");
-  const isSysopSection = activeSection.startsWith("sysop-");
-  const isStudentSection = activeSection.startsWith("student-");
-
-  const activeRoleView: UserRole | "hub" = isSysopSection
-    ? "sysop"
-    : isInstitutionSection
-      ? "institution"
-      : isAdvisorSection
-        ? "advisor"
-        : isStudentSection
-          ? "student"
-          : "hub";
-
   const handleSelectRoleView = (target: UserRole | "hub") => {
     if (target === "hub") {
-      handleSectionChange("account-home");
+      setOverrideState({ urlKey, section: "account-home" });
+      router.replace("/dashboard?section=account-home", { scroll: false });
       return;
     }
     const sectionMap: Record<UserRole, string> = {
@@ -131,7 +158,11 @@ function DashboardContent() {
       advisor: "advisor-overview",
       student: "student-overview",
     };
-    handleSectionChange(sectionMap[target]);
+    const nextSec = sectionMap[target];
+    setOverrideState({ urlKey, section: nextSec });
+    router.replace(`/dashboard?role=${target}&section=${nextSec}`, {
+      scroll: false,
+    });
   };
 
   const renderSectionView = () => {
@@ -203,8 +234,13 @@ function DashboardContent() {
         return <SmartCalendarZoomWidget />;
       case "advisor-reports-sms":
         return <ReportsSmsCenterWidget />;
-      case "advisor-overview":
       case "advisor-students":
+        return (
+          <AdvisorStudentsPortfolioView
+            onNavigateSection={handleSectionChange}
+          />
+        );
+      case "advisor-overview":
         return <AdvisorDashboardView onNavigateSection={handleSectionChange} />;
 
       // INSTITUTION / DEALER MODULES
@@ -212,10 +248,25 @@ function DashboardContent() {
         return <PreAccountingFinanceWidget />;
       case "institution-store":
         return <EduStoreDealersWidget defaultTab="store" />;
-      case "institution-overview":
       case "institution-advisors":
+        return (
+          <InstitutionAdvisorsRosterView
+            onNavigateSection={handleSectionChange}
+          />
+        );
       case "institution-students":
+        return (
+          <InstitutionStudentsAssignmentView
+            onNavigateSection={handleSectionChange}
+          />
+        );
       case "institution-departments":
+        return (
+          <InstitutionDepartmentsReportView
+            onNavigateSection={handleSectionChange}
+          />
+        );
+      case "institution-overview":
         return (
           <InstitutionDashboardView onNavigateSection={handleSectionChange} />
         );
@@ -225,8 +276,13 @@ function DashboardContent() {
         return <EduStoreDealersWidget defaultTab="dealers" />;
       case "sysop-health":
         return <SysopInfrastructureHealthView />;
-      case "sysop-overview":
       case "sysop-institutions":
+        return (
+          <SysopInstitutionsLicenseView
+            onNavigateSection={handleSectionChange}
+          />
+        );
+      case "sysop-overview":
         return <SysopDashboardView onNavigateSection={handleSectionChange} />;
 
       // STUDENT PORTAL MODULES
@@ -236,6 +292,10 @@ function DashboardContent() {
         return <ExamCenterAnalysisWidget isStudentView />;
       case "student-tracking":
         return <QuestionResourceTrackerWidget isStudentView />;
+      case "student-meetings":
+        return <SmartCalendarZoomWidget />;
+      case "student-reports":
+        return <ReportsSmsCenterWidget />;
       case "student-overview":
         return <StudentDashboardView onNavigateSection={handleSectionChange} />;
 

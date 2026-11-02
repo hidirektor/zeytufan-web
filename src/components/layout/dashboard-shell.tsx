@@ -78,12 +78,19 @@ const TOP_STATIC_ITEMS: SidebarNavItem[] = [
 const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
   {
     role: "advisor",
-    groupTitle: "Eğitim Koçluğu & Analiz",
+    groupTitle: "Danışman & Eğitim Koçluğu",
     items: [
       {
         id: "advisor-overview",
-        label: "Koçluk Paneli & Öğrenci Kayıt",
+        label: "Koçluk Paneli (Genel Bakış)",
         icon: <UserCheck className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "advisor-students",
+        label: "Öğrencilerim & Veli Kayıt",
+        icon: <Users className="w-4 h-4" />,
+        badge: "Kayıt",
         hasChevron: true,
       },
       {
@@ -108,26 +115,44 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
       },
       {
         id: "advisor-meetings",
-        label: "Akıllı Takvim & Zoom",
+        label: "Görüşmeler & Zoom Takvimi",
         icon: <Video className="w-4 h-4" />,
         hasChevron: true,
       },
       {
         id: "advisor-reports-sms",
         label: "Gelişim Raporu & SMS",
-        icon: <Users className="w-4 h-4" />,
+        icon: <Sparkles className="w-4 h-4" />,
         hasChevron: true,
       },
     ],
   },
   {
     role: "institution",
-    groupTitle: "Kurum, Ön Muhasebe & Mağaza",
+    groupTitle: "Kurum Sahibi & Bayi Yönetimi",
     items: [
       {
         id: "institution-overview",
-        label: "Kurum & Alt Koç Yönetimi",
+        label: "Kurum Özeti",
         icon: <Building2 className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "institution-advisors",
+        label: "Danışman / Alt Koç Kadrosu",
+        icon: <UserCheck className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "institution-students",
+        label: "Öğrenci & Koç Atamaları",
+        icon: <GraduationCap className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "institution-departments",
+        label: "Bölümler & Zümre Raporları",
+        icon: <Layers className="w-4 h-4" />,
         hasChevron: true,
       },
       {
@@ -145,7 +170,7 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
       },
       {
         id: "packages",
-        label: "Lisans & Paket Özelleştir",
+        label: "Paket & Faturalama",
         icon: <CreditCard className="w-4 h-4" />,
         badge: "240 Gün",
         hasChevron: true,
@@ -154,12 +179,18 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
   },
   {
     role: "sysop",
-    groupTitle: "Sysop & Bayilik Ağı",
+    groupTitle: "Sysop & Platform Yönetimi",
     items: [
       {
         id: "sysop-overview",
         label: "Sistem Özeti (Sysop)",
         icon: <Shield className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "sysop-institutions",
+        label: "Abone Kurumlar & Lisanslar",
+        icon: <Building2 className="w-4 h-4" />,
         hasChevron: true,
       },
       {
@@ -183,7 +214,7 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
     items: [
       {
         id: "student-overview",
-        label: "Koçluk & Gelişim Özeti",
+        label: "Öğrenci Paneli (Genel Bakış)",
         icon: <GraduationCap className="w-4 h-4" />,
         hasChevron: true,
       },
@@ -191,6 +222,7 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
         id: "student-courses",
         label: "Haftalık Çalışma Planım",
         icon: <CheckSquare className="w-4 h-4" />,
+        badge: "AI Plan",
         hasChevron: true,
       },
       {
@@ -204,6 +236,18 @@ const ROLE_SIDEBAR_GROUPS: SidebarRoleGroup[] = [
         id: "student-tracking",
         label: "Soru & Kaynak Kitap Takibim",
         icon: <BookOpen className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "student-meetings",
+        label: "Koç Görüşmelerim & Zoom",
+        icon: <Video className="w-4 h-4" />,
+        hasChevron: true,
+      },
+      {
+        id: "student-reports",
+        label: "Gelişim Karnem (PDF)",
+        icon: <Sparkles className="w-4 h-4" />,
         hasChevron: true,
       },
     ],
@@ -298,9 +342,11 @@ export function DashboardShell({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const visibleRoleGroups = ROLE_SIDEBAR_GROUPS.filter((group) =>
-    activeRoles.includes(group.role)
-  );
+  // Filter sidebar groups strictly by the currently selected role (unless in "hub" view)
+  const visibleRoleGroups =
+    activeRoleView === "hub"
+      ? ROLE_SIDEBAR_GROUPS.filter((group) => activeRoles.includes(group.role))
+      : ROLE_SIDEBAR_GROUPS.filter((group) => group.role === activeRoleView);
 
   const availableRoleSwitches = ROLE_SWITCH_OPTIONS.filter((opt) =>
     activeRoles.includes(opt.role)
@@ -454,9 +500,41 @@ export function DashboardShell({
               )}
             </div>
 
+            {/* Role Switcher Segmented Bar (Always visible so user can see & switch active role sidebar) */}
+            {!sidebarCollapsed && (
+              <div className="px-3 pb-2 shrink-0">
+                <div className="p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 grid grid-cols-4 gap-1">
+                  {(
+                    [
+                      { role: "student", label: "Öğrenci" },
+                      { role: "advisor", label: "Danışman" },
+                      { role: "institution", label: "Kurum" },
+                      { role: "sysop", label: "Sysop" },
+                    ] as const
+                  ).map((tab) => {
+                    const isCurrent = activeRoleView === tab.role;
+                    return (
+                      <button
+                        key={tab.role}
+                        type="button"
+                        onClick={() => onSelectRoleView(tab.role)}
+                        className={`py-1.5 px-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer truncate ${
+                          isCurrent
+                            ? "bg-[#0b2e22] text-white shadow-2xs"
+                            : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Sidebar Quick Search Input ("Quick search... ⌘K") */}
             {!sidebarCollapsed && (
-              <div className="px-3 pt-1 pb-2 shrink-0">
+              <div className="px-3 pt-0.5 pb-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setCommandModalOpen(true)}
